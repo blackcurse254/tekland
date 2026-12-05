@@ -35,33 +35,34 @@ let rectAreaInit = false;
 
 /* ===== Dynamic Plan / Variant Finish System ===== */
 const CATEGORY_DEFAULT_ACCENTS = {
-  vpn: { body: 0x162447, trim: 0x38bdf8, accent: 0x3b82f6, metal: 0.85, rough: 0.22 },
-  ai: { body: 0x1e1b4b, trim: 0xa78bfa, accent: 0x22d3ee, metal: 0.86, rough: 0.2 },
+  vpn: { body: 0x142142, trim: 0x38bdf8, accent: 0x2f82f7, metal: 0.85, rough: 0.22 },
+  ai: { body: 0x1b1746, trim: 0xa99fff, accent: 0x6d5dfc, metal: 0.86, rough: 0.2 },
   telegram: { body: 0x132a46, trim: 0x38bdf8, accent: 0x2aabee, metal: 0.84, rough: 0.2 },
   stars: { body: 0x2a1f10, trim: 0xfbbf24, accent: 0xf59e0b, metal: 0.92, rough: 0.16 },
   apple: { body: 0x1e2538, trim: 0xcbd5e1, accent: 0x38bdf8, metal: 0.9, rough: 0.18 },
-  steam: { body: 0x111e36, trim: 0x60a5fa, accent: 0x0ea5e9, metal: 0.88, rough: 0.22 },
+  steam: { body: 0x111e36, trim: 0x60a5fa, accent: 0x1684c7, metal: 0.88, rough: 0.22 },
 };
 
 const TIER_PALETTES = [
-  { body: 0x162447, trim: 0x64748b, accent: 0x4f7cff, metal: 0.82, rough: 0.24 },
-  { body: 0x132b4f, trim: 0x38bdf8, accent: 0x22d3ee, metal: 0.88, rough: 0.2 },
-  { body: 0x241938, trim: 0xf59e0b, accent: 0xfbbf24, metal: 0.93, rough: 0.16 },
+  { body: 0x142142, trim: 0x64748b, accent: 0x6d5dfc, metal: 0.82, rough: 0.24 },
+  { body: 0x132b4f, trim: 0x38bdf8, accent: 0x38bdf8, metal: 0.88, rough: 0.2 },
+  { body: 0x241938, trim: 0xfbbf24, accent: 0xf59e0b, metal: 0.93, rough: 0.16 },
 ];
 
-function getFinish(tierName, category, productObj) {
+function getFinish(variantKey, category, productObj) {
   const base = CATEGORY_DEFAULT_ACCENTS[category] || TIER_PALETTES[0];
-  const colors = productObj?.colors;
-  if (Array.isArray(colors) && tierName) {
-    const idx = colors.indexOf(tierName);
+  const variants = productObj?.variants;
+  if (Array.isArray(variants) && variantKey) {
+    const idx = variants.findIndex((v) => v.id === variantKey || v.label === variantKey);
     if (idx > 0) {
       return TIER_PALETTES[idx % TIER_PALETTES.length];
     }
+    if (idx === 0) return base;
   }
-  if (/۱ ساله|سازمانی|۱۰۰۰۰|۵۰ دلاری|باندل|پکیج آی‌پی|۵ کاربره/.test(tierName || '')) {
+  if (/۱ ساله|۵۰ دلار|۱۰۰۰۰|۵۰۰۰|باندل|آی‌پی ثابت|۳ ماهه|۱y|50|10000/.test(variantKey || '')) {
     return TIER_PALETTES[2];
   }
-  if (/۶ ماهه|پرو|۵۰۰ استارز|۵۰۰۰|۲۰ دلاری|ایمیل اختصاصی|۳ ماهه/.test(tierName || '')) {
+  if (/۶ ماهه|پرو|۵۰۰|۱۰۰۰|۲۰ دلار|شخصی|۳ ماهه|6m|20|500/.test(variantKey || '')) {
     return TIER_PALETTES[1];
   }
   return base;
@@ -116,7 +117,7 @@ function createExtrudedRoundedBox(w, h, d, r = 0.08, bevel = 0.015) {
   return geo;
 }
 
-/* ===== Procedural Digital Card / Telemetry Texture (sRGB + Anisotropy) ===== */
+/* ===== Procedural Digital Card Texture (sRGB + Anisotropy) ===== */
 function makeDigitalCardTexture(category, titleText, subText, accentHex, maxAnisotropy) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -126,13 +127,12 @@ function makeDigitalCardTexture(category, titleText, subText, accentHex, maxAnis
   const H = canvas.height;
 
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, '#0a1020');
-  grad.addColorStop(0.55, '#13203d');
+  grad.addColorStop(0, '#080d18');
+  grad.addColorStop(0.55, '#141e31');
   grad.addColorStop(1, '#080e1c');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle circuit grid
   ctx.strokeStyle = 'rgba(255,255,255,0.05)';
   ctx.lineWidth = 1;
   for (let x = 32; x < W; x += 32) {
@@ -148,44 +148,39 @@ function makeDigitalCardTexture(category, titleText, subText, accentHex, maxAnis
     ctx.stroke();
   }
 
-  // Accent top bar strip
   ctx.fillStyle = accentHex;
   ctx.fillRect(0, 0, W, 6);
 
-  // Badge pill
   ctx.fillStyle = accentHex + '33';
   ctx.beginPath();
-  safeRoundRect(ctx, 28, 28, 165, 36, 10);
+  safeRoundRect(ctx, 28, 28, 172, 36, 10);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 16px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(category.toUpperCase() + ' · OFFICIAL', 44, 52);
 
-  // Main brand label
   ctx.fillStyle = '#f8fafc';
-  ctx.font = '800 32px system-ui, sans-serif';
+  ctx.font = '800 30px system-ui, sans-serif';
   ctx.fillText(titleText || 'TEKLAND DIGITAL', 28, 152);
 
-  // Sub-label
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 18px system-ui, sans-serif';
-  ctx.fillText(subText || 'INSTANT DIGITAL DELIVERY', 28, 188);
+  ctx.fillStyle = '#96a4bc';
+  ctx.font = '600 17px system-ui, sans-serif';
+  ctx.fillText(subText || 'DIGITAL DELIVERY', 28, 188);
 
-  // Bottom bar
   ctx.fillStyle = 'rgba(255,255,255,0.08)';
   ctx.beginPath();
   safeRoundRect(ctx, 28, 232, W - 56, 56, 12);
   ctx.fill();
 
-  ctx.fillStyle = '#22c55e';
+  ctx.fillStyle = '#28d17c';
   ctx.beginPath();
   ctx.arc(54, 260, 7, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#e2e8f0';
-  ctx.font = '700 17px system-ui, sans-serif';
-  ctx.fillText('VERIFIED · INSTANT ACTIVATION', 74, 266);
+  ctx.font = '700 16px system-ui, sans-serif';
+  ctx.fillText('VERIFIED · INSTANT PLAN ACCESS', 74, 266);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -227,7 +222,7 @@ function createMaterialSet(finish) {
   });
 
   const matteDark = new THREE.MeshStandardMaterial({
-    color: 0x101420,
+    color: 0x0e1626,
     metalness: 0.32,
     roughness: 0.55,
   });
@@ -266,9 +261,8 @@ function tagExplode(obj, x, y, z) {
   return obj;
 }
 
-/* ===== 6 Detailed Procedural 3D Models for Digital Subscriptions & Gift Cards ===== */
+/* ===== 6 Composite 3D PBR Models ===== */
 
-// 1. VPN Shield & Encrypted Tunnel (NordVPN / Windscribe)
 function buildVpnModel(mats, product, maxAnisotropy) {
   const g = new THREE.Group();
   const accentHex = '#' + mats.accentEmissive.color.getHexString();
@@ -278,7 +272,6 @@ function buildVpnModel(mats, product, maxAnisotropy) {
   base.receiveShadow = true;
   g.add(tagExplode(base, 0, -0.06, 0));
 
-  // Armored VPN Shield
   const sh = new THREE.Shape();
   sh.moveTo(0, 0.95);
   sh.lineTo(0.76, 0.68);
@@ -301,7 +294,6 @@ function buildVpnModel(mats, product, maxAnisotropy) {
   shield.castShadow = true;
   g.add(tagExplode(shield, 0, 0.12, -0.28));
 
-  // Encrypted Core & Tunnel Rings
   const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0), mats.accentEmissive);
   core.position.set(0, 1.18, 0.12);
   g.add(tagExplode(core, 0, 0.16, 0.18));
@@ -315,7 +307,6 @@ function buildVpnModel(mats, product, maxAnisotropy) {
   tunnelRing.position.set(0, 1.14, 0);
   g.add(tagExplode(tunnelRing, 0, 0.34, 0));
 
-  // Floating Label Badge Plate
   const tex = makeDigitalCardTexture('VPN', product?.brand || 'NORDVPN / WINDSCRIBE', 'ENCRYPTED HIGH-SPEED TUNNEL', accentHex, maxAnisotropy);
   const badge = new THREE.Mesh(
     new THREE.PlaneGeometry(1.18, 0.72),
@@ -328,7 +319,6 @@ function buildVpnModel(mats, product, maxAnisotropy) {
   return g;
 }
 
-// 2. AI Subscription Neural Core (ChatGPT Plus / Claude / Midjourney)
 function buildAiModel(mats, product, maxAnisotropy) {
   const g = new THREE.Group();
   const accentHex = '#' + mats.accentEmissive.color.getHexString();
@@ -384,7 +374,6 @@ function buildAiModel(mats, product, maxAnisotropy) {
   return g;
 }
 
-// 3. Telegram Premium Paper-Plane & Emblem Sculpture
 function buildTelegramModel(mats) {
   const g = new THREE.Group();
 
@@ -392,7 +381,6 @@ function buildTelegramModel(mats) {
   base.position.y = 0.08;
   g.add(tagExplode(base, 0, -0.06, 0));
 
-  // Swept Paper-Plane Wing Extrusion
   const planeShape = new THREE.Shape();
   planeShape.moveTo(0, 0.86);
   planeShape.lineTo(0.84, -0.58);
@@ -418,13 +406,11 @@ function buildTelegramModel(mats) {
   plane.castShadow = true;
   g.add(tagExplode(plane, 0, 0.22, 0.25));
 
-  // Glowing Inner Fold Fuselage
   const keel = new THREE.Mesh(createExtrudedRoundedBox(0.14, 1.18, 0.24, 0.04, 0.01), mats.accentEmissive);
   keel.position.set(0, 1.2, -0.04);
   keel.rotation.set(-0.35, 0.18, -0.22);
   g.add(tagExplode(keel, 0, 0.18, -0.2));
 
-  // Premium Halo Rings
   const halo1 = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.028, 14, 64), mats.trimMetal);
   halo1.rotation.set(Math.PI / 2 - 0.38, 0.2, 0);
   halo1.position.y = 1.18;
@@ -438,7 +424,6 @@ function buildTelegramModel(mats) {
   return g;
 }
 
-// 4. Telegram Stars 3D Crystal Star Monument
 function buildStarsModel(mats) {
   const g = new THREE.Group();
 
@@ -446,7 +431,6 @@ function buildStarsModel(mats) {
   base.position.y = 0.08;
   g.add(tagExplode(base, 0, -0.06, 0));
 
-  // 5-Pointed Extruded Star
   const star = new THREE.Shape();
   const outer = 0.86;
   const inner = 0.4;
@@ -479,7 +463,6 @@ function buildStarsModel(mats) {
   innerCore.position.set(0, 1.22, 0.18);
   g.add(tagExplode(innerCore, 0, 0.22, 0.42));
 
-  // Orbiting Mini Star Gems
   for (let i = 0; i < 5; i++) {
     const ang = (i / 5) * Math.PI * 2;
     const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), mats.accentEmissive);
@@ -498,7 +481,6 @@ function buildStarsModel(mats) {
   return g;
 }
 
-// 5. Verified Apple ID Smart Digital Pass Card
 function buildAppleIdModel(mats, product, maxAnisotropy) {
   const g = new THREE.Group();
   const accentHex = '#' + mats.accentEmissive.color.getHexString();
@@ -507,7 +489,6 @@ function buildAppleIdModel(mats, product, maxAnisotropy) {
   dock.position.y = 0.08;
   g.add(tagExplode(dock, 0, -0.06, 0));
 
-  // Precision Metallic ID Card
   const cardBody = new THREE.Mesh(createExtrudedRoundedBox(1.88, 1.18, 0.09, 0.14, 0.015), mats.primaryMetal);
   cardBody.position.set(0, 1.1, 0);
   cardBody.rotation.y = -0.12;
@@ -523,13 +504,11 @@ function buildAppleIdModel(mats, product, maxAnisotropy) {
   face.rotation.y = -0.12;
   g.add(tagExplode(face, 0, 0.15, 0.18));
 
-  // Biometric Concentric Ring Overlay
   const bioRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.025, 14, 48), mats.accentEmissive);
   bioRing.position.set(0.65, 1.48, 0.24);
   bioRing.rotation.y = -0.12;
   g.add(tagExplode(bioRing, 0.25, 0.28, 0.45));
 
-  // Glass Security Layer
   const glass = new THREE.Mesh(createExtrudedRoundedBox(1.62, 0.92, 0.025, 0.1, 0.005), mats.glass);
   glass.position.set(0.08, 1.12, 0.2);
   glass.rotation.y = -0.12;
@@ -539,7 +518,6 @@ function buildAppleIdModel(mats, product, maxAnisotropy) {
   return g;
 }
 
-// 6. Steam Wallet Gift Card Sculpture
 function buildSteamModel(mats, product, maxAnisotropy) {
   const g = new THREE.Group();
   const accentHex = '#' + mats.accentEmissive.color.getHexString();
@@ -548,7 +526,6 @@ function buildSteamModel(mats, product, maxAnisotropy) {
   pedestal.position.y = 0.08;
   g.add(tagExplode(pedestal, 0, -0.06, 0));
 
-  // Anodized Gift Card Chassis
   const card = new THREE.Mesh(createExtrudedRoundedBox(2.04, 1.28, 0.1, 0.12, 0.018), mats.primaryMetal);
   card.position.set(0, 1.12, 0);
   card.castShadow = true;
@@ -562,7 +539,6 @@ function buildSteamModel(mats, product, maxAnisotropy) {
   face.position.set(0, 1.12, 0.056);
   g.add(tagExplode(face, 0, 0.14, 0.16));
 
-  // Embossed Steam Mechanical Piston Emblem
   const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 16, 36), mats.trimMetal);
   wheel.position.set(0.68, 1.38, 0.24);
   g.add(tagExplode(wheel, 0.28, 0.25, 0.42));
@@ -580,8 +556,8 @@ function buildSteamModel(mats, product, maxAnisotropy) {
   return g;
 }
 
-function buildServiceModel(category, tierName, maxAnisotropy, product) {
-  const finish = getFinish(tierName, category, product);
+function buildServiceModel(category, variantKey, maxAnisotropy, product) {
+  const finish = getFinish(variantKey, category, product);
   const mats = createMaterialSet(finish);
   let model;
   if (category === 'vpn') model = buildVpnModel(mats, product, maxAnisotropy);
@@ -609,7 +585,7 @@ export function createProductStudio(container, options = {}) {
 
   const state = {
     category: options.category || 'vpn',
-    color: options.color || '۱ ماهه اختصاصی',
+    color: options.color || options.variantId || '',
     product: options.product || null,
     explode: 0,
     explodeTarget: 0,
@@ -701,7 +677,7 @@ export function createProductStudio(container, options = {}) {
   stageGroup.add(contactShadow);
 
   const plinthMat = new THREE.MeshStandardMaterial({
-    color: 0x161b2a,
+    color: 0x101a2c,
     metalness: 0.6,
     roughness: 0.42,
   });
@@ -713,9 +689,9 @@ export function createProductStudio(container, options = {}) {
   const plinthRing = new THREE.Mesh(
     new THREE.TorusGeometry(1.42, 0.012, 12, 64),
     new THREE.MeshStandardMaterial({
-      color: 0x4f7cff,
-      emissive: 0x4f7cff,
-      emissiveIntensity: 0.65,
+      color: 0x6d5dfc,
+      emissive: 0x6d5dfc,
+      emissiveIntensity: 0.7,
       roughness: 0.3,
     }),
   );
@@ -726,7 +702,7 @@ export function createProductStudio(container, options = {}) {
 
   function syncThemeColors() {
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    plinthMat.color.setHex(isLight ? 0xe6eaf5 : 0x141928);
+    plinthMat.color.setHex(isLight ? 0xe4eaf5 : 0x101a2c);
     contactShadow.material.opacity = isLight ? 0.36 : 0.72;
   }
   syncThemeColors();
@@ -777,9 +753,9 @@ export function createProductStudio(container, options = {}) {
     controls.update();
   }
 
-  function loadProduct(category, tierName, productObj) {
+  function loadProduct(category, variantKey, productObj) {
     state.category = category || state.category;
-    state.color = tierName || state.color;
+    state.color = variantKey || state.color;
     state.product = productObj !== undefined ? productObj : state.product;
     state.explode = 0;
     state.explodeTarget = 0;
@@ -802,10 +778,10 @@ export function createProductStudio(container, options = {}) {
     requestRender();
   }
 
-  function setColor(tierName) {
-    state.color = tierName;
+  function setColor(variantKey) {
+    state.color = variantKey;
     if (!productGroup?.userData?.mats) return;
-    const f = getFinish(tierName, state.category, state.product);
+    const f = getFinish(variantKey, state.category, state.product);
     const mats = productGroup.userData.mats;
     mats.primaryMetal.color.setHex(f.body);
     mats.primaryMetal.metalness = f.metal;

@@ -1,4 +1,4 @@
-/* تک‌لند | منطق صفحه‌ها برای فروش VPN، اشتراک هوش مصنوعی، اپل آیدی، تلگرام پرمیوم، استارز و گیفت کارت استیم */
+/* تک‌لند | منطق صفحه‌ها: کاتالوگ پلن‌محور، استودیو سه‌بعدی، راهنمای انتخاب، سبد خرید و تسویه هوشمند */
 const PAGE=currentPage();
 const QS=new URLSearchParams(location.search);
 const faPad=n=>String(n).length<2?"۰"+faDigits(n):faDigits(n);
@@ -8,6 +8,38 @@ function onThreeReady(cb){
  document.addEventListener("tekland3d:ready",function handler(){
   document.removeEventListener("tekland3d:ready",handler);
   if(window.Tekland3D)cb(window.Tekland3D);
+ });
+}
+
+/* ===== پرسش‌های متداول یکپارچه ===== */
+const FAQ=[
+ {q:"سفارش VPN (NordVPN / Windscribe) و اشتراک هوش مصنوعی چقدر زمان می‌برد تا تحویل شود؟",a:"بسته به محصول، کد دیجیتال، مشخصات اکانت یا فعال‌سازی روی ایمیل سفارش ارسال می‌شود. سرویس‌های آماده و گیفت کارت‌ها معمولاً بین ۵ تا ۶۰ دقیقه و فعال‌سازی پلن‌های شخصی حداکثر تا ۶ تا ۱۲ ساعت کاری انجام می‌گیرند."},
+ {q:"آیا برای تلگرام پرمیوم و استارز تلگرام نیاز به دادن رمز عبور اکانت است؟",a:"خیر. برای گیفت تلگرام پرمیوم و استارز تلگرام تنها وارد کردن شناسه عمومی تلگرام (@username) کافی است و هیچ نیازی به ورود یا رمز عبور حساب شما نیست."},
+ {q:"آیا در پلن‌های «روی حساب شخصی» هوش مصنوعی در فرم سفارش رمز گرفته می‌شود؟",a:"خیر. فرم سایت فقط ایمیل حساب را می‌پرسد و پس از ثبت سفارش روش امن فعال‌سازی با شما هماهنگ می‌شود تا تاریخچه گفتگوها و فایل‌هایتان حفظ شود."},
+ {q:"اپل آیدی‌های تک‌لند چه تفاوتی با نمونه‌های رایگان دارند؟",a:"تمام اپل آیدی‌ها با آی‌پی اختصاصی و تمیز آمریکا (ایالت بدون مالیات) و سؤالات امنیتی کامل ساخته می‌شوند و قابلیت تغییر رمز و بازیابی دارند."},
+ {q:"قیمت نهایی و تخفیف‌ها چگونه محاسبه می‌شوند؟",a:"هر مدت، مبلغ یا ریجن یک پلن جداگانه با قیمت مشخص دارد. با کد WELCOME در سفارش بالای ۸۰۰ هزار تومان ۱۰۰ هزار تومان تخفیف و با کد TEKLAND10 ده درصد تا سقف ۳۰۰ هزار تومان تخفیف دریافت می‌کنید."},
+ {q:"چگونه می‌توانم سفارش ثبت‌شده را پیگیری کنم؟",a:"پس از ثبت سفارش شماره پیگیری اختصاصی دریافت می‌کنید و از طریق بخش «سفارش‌های من» در هدر یا فوتر می‌توانید وضعیت و جزئیات سفارش را ببینید."}
+];
+
+function renderFaqAccordion(container){
+ if(!container)return;
+ container.innerHTML=FAQ.map(function(f,i){
+  return '<article class="faq-item'+(i===0?" is-open":"")+'">'+
+  '<button class="faq-q" type="button" aria-expanded="'+(i===0?"true":"false")+'"><span>'+escapeHtml(f.q)+'</span><i>+</i></button>'+
+  '<div class="faq-a"><p>'+escapeHtml(f.a)+'</p></div></article>';
+ }).join("");
+ container.addEventListener("click",function(e){
+  const q=e.target.closest(".faq-q");if(!q)return;
+  const item=q.parentElement;const open=item.classList.contains("is-open");
+  $$(".faq-item",container).forEach(function(x){
+   x.classList.remove("is-open");
+   const btn=x.querySelector(".faq-q");
+   if(btn)btn.setAttribute("aria-expanded","false");
+  });
+  if(!open){
+   item.classList.add("is-open");
+   q.setAttribute("aria-expanded","true");
+  }
  });
 }
 
@@ -34,7 +66,8 @@ function initSlider(){
    heroExplode=false;
    const exBtn=document.getElementById("heroExplodeBtn");
    if(exBtn)exBtn.classList.remove("is-on");
-   heroStudio.loadProduct(p.category,p.colors[0],p);
+   const firstV=p.variants[0]?p.variants[0].id:"";
+   heroStudio.loadProduct(p.category,firstV,p);
    heroStudio.setExplode(0);
   }
   $$("[data-hero-model]").forEach(function(b){
@@ -81,14 +114,14 @@ function initSlider(){
  document.addEventListener("visibilitychange",function(){document.hidden?stop():start()});
  start();
 
- // راه‌اندازی صحنه سه‌بعدی هیرو
  const stage=document.getElementById("hero3dStage");
  if(stage){
   onThreeReady(function(T3D){
    const firstP=getProduct(slideProductIds[0]);
+   const firstV=firstP&&firstP.variants[0]?firstP.variants[0].id:"nord-1m";
    heroStudio=T3D.createProductStudio(stage,{
     category:firstP?firstP.category:"vpn",
-    color:firstP?firstP.colors[0]:"۱ ماهه اختصاصی",
+    color:firstV,
     product:firstP,
     autoRotate:true
    });
@@ -131,20 +164,115 @@ function initSlider(){
 }
 
 function initHome(){
- const catGrid=document.getElementById("catGrid");
- if(catGrid)catGrid.innerHTML=CATEGORIES.map(function(c){
-  const n=PRODUCTS.filter(function(p){return p.category===c.id}).length;
-  return '<a class="cat-card reveal" href="products.html?cat='+c.id+'"><span class="cat-ico">'+categoryIconSvg(c.id)+'</span>'+
-  '<b>'+escapeHtml(c.title)+'</b><span class="num">'+toFa(n)+' پلن · '+escapeHtml(c.desc)+'</span></a>';
- }).join("");
+ const sp=document.getElementById("statProducts");
+ const sv=document.getElementById("statVariants");
+ if(sp)sp.textContent=toFa(PRODUCTS.length);
+ if(sv)sv.textContent=toFa(PRODUCTS.reduce(function(sum,p){return sum+p.variants.length},0));
 
- const best=document.getElementById("bestSellers");
- if(best)best.innerHTML=PRODUCTS.slice().sort(function(a,b){return b.sold-a.sold}).slice(0,8).map(productCard).join("");
+ const homeState={cat:"all",onlySale:false,sort:"popular"};
+
+ const catGrid=document.getElementById("catGrid");
+ function renderHomeCategories(){
+  if(catGrid)catGrid.innerHTML=CATEGORIES.map(function(c){
+   const n=PRODUCTS.filter(function(p){return p.category===c.id}).length;
+   return '<a class="cat-card reveal'+(homeState.cat===c.id?" is-on":"")+'" style="--cat-color:'+escapeHtml(c.color)+'" href="products.html?cat='+c.id+'" data-home-cat-card="'+c.id+'">'+
+   '<span class="cat-ico">'+categoryIconSvg(c.id)+'</span>'+
+   '<b>'+escapeHtml(c.title)+'</b><span class="num">'+toFa(n)+' سرویس · '+escapeHtml(c.short||c.desc)+'</span></a>';
+  }).join("");
+
+  const chipsWrap=document.getElementById("homeCategoryChips");
+  if(chipsWrap){
+   const allChips=[{id:"all",title:"همه سرویس‌ها"}].concat(CATEGORIES);
+   chipsWrap.innerHTML=allChips.map(function(c){
+    return '<button type="button" class="filter-chip'+(homeState.cat===c.id?" is-on":"")+'" data-home-cat="'+c.id+'">'+escapeHtml(c.title)+'</button>';
+   }).join("");
+  }
+ }
+
+ const homeGrid=document.getElementById("homeGrid");
+ const homeCount=document.getElementById("homeResultCount");
+ function renderHomeCatalog(){
+  if(!homeGrid)return;
+  let list=PRODUCTS.filter(function(p){
+   if(homeState.cat!=="all"&&p.category!==homeState.cat)return false;
+   if(homeState.onlySale&&!hasSale(p))return false;
+   return true;
+  });
+  if(homeState.sort==="cheap")list.sort(function(a,b){return cheapestVariant(a).price-cheapestVariant(b).price});
+  else if(homeState.sort==="expensive")list.sort(function(a,b){return cheapestVariant(b).price-cheapestVariant(a).price});
+  else if(homeState.sort==="name")list.sort(function(a,b){return a.title.localeCompare(b.title,"fa")});
+  else list.sort(function(a,b){return (b.popularity||b.sold)-(a.popularity||a.sold)});
+
+  if(homeCount)homeCount.textContent=toFa(list.length)+" سرویس فعال نمایش داده می‌شود (برای مشاهده جزئیات کامل و نمای ۳۶۰° روی محصول کلیک کنید).";
+  homeGrid.innerHTML=list.length?list.slice(0,8).map(productCard).join("")
+   :'<div class="empty-state"><b>محصولی با این فیلتر پیدا نشد</b><button type="button" class="btn btn-ghost btn-small" id="homeResetBtn">نمایش همه سرویس‌ها</button></div>';
+  if(window.initReveal)window.initReveal();
+ }
+
+ renderHomeCategories();
+ renderHomeCatalog();
+
+ const chipsWrap=document.getElementById("homeCategoryChips");
+ if(chipsWrap)chipsWrap.addEventListener("click",function(e){
+  const b=e.target.closest("[data-home-cat]");if(!b)return;
+  homeState.cat=b.getAttribute("data-home-cat");
+  renderHomeCategories();renderHomeCatalog();
+ });
+ const onlySaleBox=document.getElementById("homeOnlySale");
+ if(onlySaleBox)onlySaleBox.addEventListener("change",function(){
+  homeState.onlySale=onlySaleBox.checked;
+  renderHomeCatalog();
+ });
+ const homeSort=document.getElementById("homeSortSelect");
+ if(homeSort)homeSort.addEventListener("change",function(){
+  homeState.sort=homeSort.value;
+  renderHomeCatalog();
+ });
+ if(homeGrid)homeGrid.addEventListener("click",function(e){
+  if(e.target.closest("#homeResetBtn")){
+   homeState.cat="all";homeState.onlySale=false;
+   if(onlySaleBox)onlySaleBox.checked=false;
+   renderHomeCategories();renderHomeCatalog();
+  }
+ });
+
+ /* راهنمای انتخاب ۴ تب */
+ const guideTabs=document.getElementById("guideTabs");
+ const guidePanels=document.getElementById("guidePanels");
+ if(guideTabs&&guidePanels&&Array.isArray(window.GUIDES)){
+  guideTabs.innerHTML=GUIDES.map(function(g,idx){
+   return '<button class="guide-tab'+(idx===0?" is-on":"")+'" type="button" role="tab" aria-selected="'+(idx===0?"true":"false")+'" data-guide="'+g.id+'">'+escapeHtml(g.title)+'</button>';
+  }).join("");
+  guidePanels.innerHTML=GUIDES.map(function(g,idx){
+   return '<article class="guide-panel'+(idx===0?" is-on":"")+'" id="guide-'+g.id+'" role="tabpanel">'+
+   '<div><h3>'+escapeHtml(g.heading)+'</h3><p>'+escapeHtml(g.text)+'</p></div>'+
+   '<div class="guide-picks">'+g.picks.map(function(pair){
+    const pr=getProduct(pair[0]),vr=getVariant(pr,pair[1]);
+    if(!pr||!vr)return"";
+    return '<div class="guide-pick"><span><b>'+escapeHtml(pr.title)+'</b><small class="num">'+escapeHtml(vr.label)+' · '+moneyText(vr.price)+'</small></span>'+
+    '<div class="guide-pick-actions"><button class="btn btn-ghost btn-small" type="button" data-quickview="'+pr.id+'" data-preselect="'+escapeHtml(vr.id)+'">بررسی</button>'+
+    '<a class="btn btn-primary btn-small" href="product.html?id='+pr.id+'&v='+encodeURIComponent(vr.id)+'">۳D و خرید</a></div></div>';
+   }).join("")+'</div></article>';
+  }).join("");
+  guideTabs.addEventListener("click",function(e){
+   const tb=e.target.closest("[data-guide]");if(!tb)return;
+   const gid=tb.getAttribute("data-guide");
+   $$(".guide-tab",guideTabs).forEach(function(t){
+    const on=t.getAttribute("data-guide")===gid;
+    t.classList.toggle("is-on",on);
+    t.setAttribute("aria-selected",String(on));
+   });
+   $$(".guide-panel",guidePanels).forEach(function(p){
+    p.classList.toggle("is-on",p.id==="guide-"+gid);
+   });
+  });
+ }
 
  const deals=document.getElementById("dealsGrid");
- if(deals)deals.innerHTML=PRODUCTS.filter(function(p){return p.oldPrice&&p.oldPrice>p.price})
+ if(deals)deals.innerHTML=PRODUCTS.filter(hasSale)
   .sort(function(a,b){return offPercent(b)-offPercent(a)}).slice(0,4).map(productCard).join("");
 
+ renderFaqAccordion(document.getElementById("faqList"));
  initSlider();
 
  const h=document.getElementById("cdH"),m=document.getElementById("cdM"),s=document.getElementById("cdS");
@@ -161,15 +289,15 @@ function initHome(){
  const nl=document.getElementById("nlForm");
  if(nl)nl.addEventListener("submit",function(e){
   e.preventDefault();
-  toast("ایمیل شما برای دریافت تخفیف اشتراک‌ها ثبت شد!");
+  toast("ایمیل شما برای دریافت کدهای تخفیف اشتراک‌ها ثبت شد!");
   nl.querySelector("input").value="";
  });
 
  if(window.initReveal)window.initReveal();
 }
 
-/* ===== لیست اشتراک‌ها و گیفت کارت‌ها ===== */
-const CatalogState={cats:[],brands:[],min:null,max:null,q:"",sort:"popular",shown:8};
+/* ===== صفحه کاتالوگ کامل (products.html) ===== */
+const CatalogState={cats:[],brands:[],min:null,max:null,onlySale:false,q:"",sort:"popular",shown:8};
 
 function updateCatalogHeading(){
  const titleEl=document.getElementById("pageTitle");
@@ -178,11 +306,11 @@ function updateCatalogHeading(){
  if(!titleEl||!crumbEl||!descEl)return;
 
  if(CatalogState.cats.length===1&&!CatalogState.q){
-  const c=CATEGORIES.filter(function(x){return x.id===CatalogState.cats[0]})[0];
+  const c=getCategory(CatalogState.cats[0]);
   if(c){
    titleEl.textContent=c.title;
    crumbEl.textContent=c.title;
-   descEl.textContent="تمام پلن‌های قانونی و تحویل آنی دسته «"+c.title+"» با گارانتی کامل دوره.";
+   descEl.textContent="تمام پلن‌های قانونی و قیمت‌گذاری‌شده دسته «"+c.title+"» با تحویل دیجیتال و گارانتی کامل دوره.";
    return;
   }
  }
@@ -194,7 +322,7 @@ function updateCatalogHeading(){
  }
  titleEl.textContent="همه اشتراک‌ها و گیفت کارت‌ها";
  crumbEl.textContent="همه سرویس‌ها";
- descEl.textContent="خرید قانونی NordVPN، Windscribe، هوش مصنوعی، اپل آیدی، تلگرام پرمیوم، استارز و گیفت کارت استیم با تحویل آنی.";
+ descEl.textContent="خرید قانونی NordVPN، Windscribe Pro، هوش مصنوعی، اپل آیدی، تلگرام پرمیوم، استارز و گیفت کارت استیم با قیمت مشخص هر پلن.";
 }
 
 function initCatalog(){
@@ -206,7 +334,7 @@ function initCatalog(){
   const si=document.getElementById("searchInput");
   if(si)si.value=CatalogState.q;
  }
- if(QS.get("off"))CatalogState.sort="discount";
+ if(QS.get("off")){CatalogState.sort="discount";CatalogState.onlySale=true}
  if(QS.get("sort"))CatalogState.sort=QS.get("sort");
 
  updateCatalogHeading();
@@ -241,6 +369,7 @@ function buildFilters(){
  const box=document.getElementById("filters");if(!box)return;
  box.innerHTML=
  '<div class="f-head"><h2>فیلتر اشتراک‌ها</h2><button class="icon-btn f-close" id="fClose" aria-label="بستن">✕</button></div>'+
+ '<div class="f-group"><label class="check"><input type="checkbox" id="filterOnlySale"'+(CatalogState.onlySale?" checked":"")+'><span>فقط پلن‌های تخفیف‌دار</span></label></div>'+
  '<div class="f-group"><h3>دسته‌بندی</h3>'+
  CATEGORIES.map(function(c){
   const n=PRODUCTS.filter(function(p){return p.category===c.id}).length;
@@ -253,7 +382,7 @@ function buildFilters(){
   return '<label class="check"><input type="checkbox" data-brand="'+escapeHtml(b.name)+'">'+
   '<span>'+escapeHtml(b.name)+'</span><span class="c-count num">'+toFa(b.count)+'</span></label>';
  }).join("")+'</div>'+
- '<div class="f-group"><h3>محدوده قیمت (تومان)</h3>'+
+ '<div class="f-group"><h3>محدوده قیمت پلن (تومان)</h3>'+
  '<div class="price-inputs"><input type="text" inputmode="numeric" id="minPrice" placeholder="از"><span>تا</span>'+
  '<input type="text" inputmode="numeric" id="maxPrice" placeholder="تا"></div>'+
  '<div class="quick-price">'+
@@ -286,7 +415,7 @@ function buildFilters(){
    CatalogState.shown=8;syncPriceChips();renderCatalog();return;
   }
   if(e.target.closest("#resetFilters")){
-   CatalogState.cats=[];CatalogState.brands=[];CatalogState.min=null;CatalogState.max=null;CatalogState.q="";
+   CatalogState.cats=[];CatalogState.brands=[];CatalogState.min=null;CatalogState.max=null;CatalogState.onlySale=false;CatalogState.q="";
    $$("#filters input[type=checkbox]").forEach(function(i){i.checked=false});
    document.getElementById("minPrice").value="";document.getElementById("maxPrice").value="";
    const si=document.getElementById("searchInput");if(si)si.value="";
@@ -294,6 +423,8 @@ function buildFilters(){
   }
  });
  box.addEventListener("change",function(e){
+  const sale=e.target.closest("#filterOnlySale");
+  if(sale){CatalogState.onlySale=sale.checked}
   const c=e.target.closest("[data-cat]");
   if(c){
    const id=c.getAttribute("data-cat");
@@ -313,24 +444,31 @@ function filteredProducts(){
  let list=PRODUCTS.slice();
  if(CatalogState.cats.length)list=list.filter(function(p){return CatalogState.cats.indexOf(p.category)>-1});
  if(CatalogState.brands.length)list=list.filter(function(p){return CatalogState.brands.indexOf(p.brand)>-1});
- if(CatalogState.min)list=list.filter(function(p){return p.price>=CatalogState.min});
- if(CatalogState.max)list=list.filter(function(p){return p.price<=CatalogState.max});
+ if(CatalogState.onlySale)list=list.filter(hasSale);
+ if(CatalogState.min||CatalogState.max){
+  list=list.filter(function(p){
+   return p.variants.some(function(v){
+    return (!CatalogState.min||v.price>=CatalogState.min)&&(!CatalogState.max||v.price<=CatalogState.max);
+   });
+  });
+ }
  if(CatalogState.q){
   const q=CatalogState.q.toLowerCase();
-  list=list.filter(function(p){return (p.title+" "+p.en+" "+p.brand+" "+catTitle(p.category)).toLowerCase().indexOf(q)>-1});
+  list=list.filter(function(p){return (p.title+" "+p.en+" "+p.brand+" "+p.short+" "+catTitle(p.category)).toLowerCase().indexOf(q)>-1});
  }
  const s=CatalogState.sort;
- if(s==="cheap")list.sort(function(a,b){return a.price-b.price});
- else if(s==="expensive")list.sort(function(a,b){return b.price-a.price});
+ if(s==="cheap")list.sort(function(a,b){return cheapestVariant(a).price-cheapestVariant(b).price});
+ else if(s==="expensive")list.sort(function(a,b){return cheapestVariant(b).price-cheapestVariant(a).price});
  else if(s==="rating")list.sort(function(a,b){return b.rating-a.rating});
  else if(s==="discount")list.sort(function(a,b){return offPercent(b)-offPercent(a)});
- else list.sort(function(a,b){return b.sold-a.sold});
+ else list.sort(function(a,b){return (b.popularity||b.sold)-(a.popularity||a.sold)});
  return list;
 }
 function renderCatalog(){
  const list=filteredProducts(),grid=document.getElementById("grid");
  document.getElementById("resultCount").textContent=list.length?toFa(list.length)+" اشتراک / گیفت کارت":"۰ مورد";
  let chipHTML="";
+ if(CatalogState.onlySale)chipHTML+='<span class="a-chip">فقط تخفیف‌دار<b data-rm-sale="1">×</b></span>';
  CatalogState.cats.forEach(function(c){
   chipHTML+='<span class="a-chip">'+escapeHtml(catTitle(c))+'<b data-rm-cat="'+c+'">×</b></span>';
  });
@@ -359,6 +497,11 @@ function renderCatalog(){
 }
 document.addEventListener("click",function(e){
  if(PAGE!=="products.html")return;
+ if(e.target.closest("[data-rm-sale]")){
+  CatalogState.onlySale=false;
+  const fs=document.getElementById("filterOnlySale");if(fs)fs.checked=false;
+  CatalogState.shown=8;renderCatalog();return;
+ }
  const rc=e.target.closest("[data-rm-cat]");
  if(rc){
   const id=rc.getAttribute("data-rm-cat");
@@ -385,7 +528,7 @@ document.addEventListener("click",function(e){
   CatalogState.shown=8;updateCatalogHeading();renderCatalog();return;
  }
  if(e.target.closest("#clearAll")||e.target.closest("#emptyReset")){
-  CatalogState.cats=[];CatalogState.brands=[];CatalogState.min=null;CatalogState.max=null;CatalogState.q="";
+  CatalogState.cats=[];CatalogState.brands=[];CatalogState.min=null;CatalogState.max=null;CatalogState.onlySale=false;CatalogState.q="";
   $$("#filters input[type=checkbox]").forEach(function(i){i.checked=false});
   const a=document.getElementById("minPrice"),b=document.getElementById("maxPrice"),si=document.getElementById("searchInput");
   if(a)a.value="";if(b)b.value="";if(si)si.value="";
@@ -405,10 +548,11 @@ function initProductPage(){
   return;
  }
  document.title=p.title+" | تک‌لند";
- let selectedColor=p.colors[0]||"";
+ let selectedVariant=getVariant(p,QS.get("v"))||cheapestVariant(p);
+ let selectedVariantId=selectedVariant.id;
  let pdpStudio=null;
  let pdpAutoRotate=true;
- const off=offPercent(p);
+ const off=offPercent(p,selectedVariant);
  const stockTxt=p.stock===0?'<span class="out-stock">ناموجود موقت</span>'
   :(p.stock<=5?'<span class="low-stock num">ظرفیت باقی‌مانده: '+toFa(p.stock)+' اکانت</span>'
   :'<span class="in-stock">آماده تحویل آنی</span>');
@@ -425,7 +569,7 @@ function initProductPage(){
  '<div class="g-main g-studio-wrap">'+
  '<div class="studio-stage" id="pdp3dStage"></div>'+
  '<img id="gMain" src="'+placeholderImage(p,0)+'" alt="'+escapeHtml(p.title)+'" hidden>'+
- (off?'<span class="off-badge num">'+toFa(off)+'٪ تخفیف</span>':'')+
+ '<span class="off-badge num" id="pdpCornerOff"'+(off?'':' hidden')+'>'+(off?toFa(off)+'٪ تخفیف':'')+'</span>'+
  '<div class="studio-dock" id="pdpDock">'+
  '<button type="button" class="dock-toggle" id="pdpDockToggle" aria-expanded="true">▾ بستن کنترل سه‌بعدی</button>'+
  '<div class="dock-bar">'+
@@ -448,23 +592,24 @@ function initProductPage(){
  '<div class="p-info"><h1>'+escapeHtml(p.title)+'</h1><div class="p-en">'+escapeHtml(p.en)+'</div>'+
  '<div class="p-meta"><span class="rate num">★ '+toFa(p.rating)+'</span><span class="num">'+toFa(p.reviews)+' دیدگاه</span>'+
  '<span class="num">'+toFa(p.sold)+' سفارش تحویل‌شده</span>'+stockTxt+'</div>'+
- '<div class="p-box"><div class="p-price">'+(p.oldPrice?'<del class="num">'+toFa(p.oldPrice)+'</del>':'')+
- '<strong>'+money(p.price)+'</strong>'+(off?'<span class="off-badge num">'+toFa(off)+'٪</span>':'')+'</div>'+
- (p.oldPrice?'<div class="p-save num">'+toFa(p.oldPrice-p.price)+' تومان صرفه‌جویی شما</div>':'')+
+ '<div class="p-box"><h3>انتخاب پلن و قیمت دقیق</h3><div class="variants" id="pdpVariants">'+
+ p.variants.map(function(v){
+  return '<div class="variant-option"><input type="radio" name="pdpVariant" id="pdp-v-'+escapeHtml(v.id)+'" value="'+escapeHtml(v.id)+'"'+(v.id===selectedVariantId?" checked":"")+'>'+
+  '<label for="pdp-v-'+escapeHtml(v.id)+'"><span>'+escapeHtml(v.label)+'</span><span>'+(v.oldPrice?'<s class="num">'+moneyText(v.oldPrice)+'</s>':'')+'<strong class="num">'+moneyText(v.price)+'</strong></span></label></div>';
+ }).join("")+
+ '</div></div>'+
+ '<div class="p-box"><div class="p-price"><del class="num" id="pOldPrice"'+(selectedVariant.oldPrice?'':' hidden')+'>'+(selectedVariant.oldPrice?toFa(selectedVariant.oldPrice):'')+'</del>'+
+ '<strong id="pPrice">'+money(selectedVariant.price)+'</strong><span class="off-badge num" id="pOffBadge"'+(off?'':' hidden')+'>'+(off?toFa(off)+'٪':'')+'</span></div>'+
+ '<div class="p-save num" id="pSave"'+(selectedVariant.oldPrice?'':' hidden')+'>'+(selectedVariant.oldPrice?toFa(selectedVariant.oldPrice-selectedVariant.price)+' تومان صرفه‌جویی شما':'')+'</div>'+
+ '<div class="info-box" style="margin-top:12px">'+SVG_ICONS.info+'<span><b>روش و زمان تحویل</b><br>'+escapeHtml(p.delivery)+'</span></div>'+
  '<div class="p-actions"><div class="qty-lg">'+
  '<button type="button" id="qUp" aria-label="افزایش">+</button><b class="num" id="qVal">۱</b><button type="button" id="qDown" aria-label="کاهش">−</button></div>'+
  '<button type="button" class="btn btn-primary" id="addBtn"'+(p.stock===0?" disabled":"")+'>'+
- (p.stock===0?"ناموجود":"افزودن به سبد خرید")+'</button>'+
+ (p.stock===0?"ناموجود":"افزودن پلن انتخابی به سبد")+'</button>'+
  '<a class="btn btn-ghost" href="cart.html">مشاهده سبد</a></div></div>'+
- (p.colors&&p.colors.length>0?'<div class="p-box"><h3>انتخاب پلن / اعتبار و نمای سه‌بعدی</h3><div class="colors">'+
- p.colors.map(function(c,i){return '<button type="button" class="color-chip'+(i===0?" is-on":"")+'" data-color="'+escapeHtml(c)+'">'+escapeHtml(c)+'</button>'}).join("")+
- '</div></div>':'')+
  '<div class="p-box p-features">'+
- '<div class="p-feature"><div><b>تحویل آنی دیجیتال</b>۵ تا ۱۵ دقیقه پس از ثبت</div></div>'+
- '<div class="p-feature"><div><b>قانونی و اورجینال</b>پرداخت رسمی بدون ریفاند</div></div>'+
- '<div class="p-feature"><div><b>گارانتی کل دوره</b>پشتیبانی تا آخرین روز</div></div>'+
- '<div class="p-feature"><div><b>بدون نیاز به لاگین</b>در گیفت کارت و استارز</div></div></div>'+
- '</div></div>'+
+ (p.benefits||[]).map(function(b){return '<div class="p-feature"><div><b>'+escapeHtml(b)+'</b>تأمین رسمی تک‌لند</div></div>'}).join("")+
+ '</div></div></div>'+
  '<section class="section" style="padding-top:10px">'+
  '<div class="tabs"><button type="button" class="tab-btn is-on" data-tab="spec">مشخصات اشتراک</button>'+
  '<button type="button" class="tab-btn" data-tab="desc">نحوه تحویل و ضمانت</button>'+
@@ -472,12 +617,11 @@ function initProductPage(){
  '<div class="tab-panel is-on" id="tab-spec"><table class="spec-table"><tbody>'+
  Object.keys(p.specs).map(function(k){return '<tr><th>'+escapeHtml(k)+'</th><td>'+escapeHtml(p.specs[k])+'</td></tr>'}).join("")+
  '<tr><th>پلتفرم / برند</th><td>'+escapeHtml(p.brand)+'</td></tr><tr><th>دسته‌بندی</th><td>'+escapeHtml(catTitle(p.category))+'</td></tr>'+
- '<tr><th>پلن‌های موجود</th><td>'+escapeHtml(p.colors.join("، "))+'</td></tr></tbody></table></div>'+
+ '<tr><th>پلن‌های موجود</th><td>'+escapeHtml(p.variants.map(v=>v.label).join("، "))+'</td></tr></tbody></table></div>'+
  '<div class="tab-panel" id="tab-desc"><div class="prose">'+
  '<p>'+escapeHtml(p.short)+'</p>'+
- '<p><b>'+escapeHtml(p.title)+'</b> با پرداخت کاملاً قانونی و رسمی از طریق حساب‌های معتبر بین‌المللی تأمین می‌شود. بلافاصله پس از ثبت سفارش، مشخصات اشتراک، کد گیفت کارت یا فعال‌سازی مستقیم به ایمیل و آیدی تلگرام شما ارسال می‌گردد.</p>'+
- '<p>تمامی اشتراک‌های <b>NordVPN</b>، <b>Windscribe</b>، هوش مصنوعی (<b>ChatGPT Plus / Claude Pro</b>)، <b>اپل آیدی</b> و <b>تلگرام پرمیوم / استارز</b> دارای ضمانت کامل تا آخرین روز دوره هستند و در صورت بروز هرگونه مشکل، پشتیبانی آنلاین فوراً آن را برطرف یا جایگزین می‌کند.</p>'+
- '<p>کدهای <b>گیفت کارت استیم</b> پیش از ارسال معتبرسنجی شده و با راهنمای دقیق فعال‌سازی تحویل می‌شوند.</p></div></div>'+
+ '<p><b>'+escapeHtml(p.title)+'</b> با پرداخت کاملاً قانونی و رسمی تأمین می‌شود. زمان و شرایط تحویل اعلام‌شده برای این سرویس: <b>'+escapeHtml(p.delivery)+'</b>.</p>'+
+ '<p>تمامی اشتراک‌های <b>NordVPN</b>، <b>Windscribe Pro</b>، هوش مصنوعی (<b>ChatGPT Plus / Claude Pro / Gemini</b>)، <b>اپل آیدی</b> و <b>تلگرام پرمیوم / استارز</b> دارای ضمانت کامل تا آخرین روز دوره هستند و کدهای <b>گیفت کارت استیم</b> پیش از ارسال معتبرسنجی می‌شوند.</p></div></div>'+
  '<div class="tab-panel" id="tab-rev">'+
  '<div class="review"><div class="review-head"><div class="rv-avatar">ع‌ر</div>'+
  '<div><b>علی رضایی</b><br><small>خرید تأییدشده · ۳ روز پیش</small></div><span class="rate num">★ ۵</span></div>'+
@@ -487,14 +631,37 @@ function initProductPage(){
  '<p>ChatGPT Plus را روی ایمیل شخصی خودم شارژ کردند و اپل آیدی آمریکا هم با تمام سؤالات امنیتی تحویل گرفتم. عالی بود.</p></div>'+
  '<div class="review"><div class="review-head"><div class="rv-avatar">ح‌ک</div>'+
  '<div><b>حسین کریمی</b><br><small>خرید تأییدشده · ۱ ماه پیش</small></div><span class="rate num">★ ۵</span></div>'+
- '<p>چند بار گیفت کارت استیم و استارز تلگرام خریدم، همیشه زیر ۵ دقیقه واریز شده و پشتیبانی خیلی سریع جواب می‌ده.</p></div>'+
+ '<p>چند بار گیفت کارت استیم و استارز تلگرام خریدم، همیشه خیلی سریع واریز شده و پشتیبانی با دقت پیگیری می‌کند.</p></div>'+
  '<div class="notice"><span><b>توجه:</b> دیدگاه‌ها نمونه نمایشی هستند و امکان ثبت نظر در این نسخه فعال نیست.</span></div></div>'+
  '</section>'+
  '<section class="section"><div class="section-head"><h2 class="section-title">اشتراک‌ها و گیفت کارت‌های مشابه</h2>'+
  '<a class="link-more" href="products.html?cat='+p.category+'">همه '+escapeHtml(catTitle(p.category))+' ←</a></div>'+
  '<div class="products-grid">'+related.map(productCard).join("")+'</div></section>';
 
- // راه‌اندازی صحنه سه‌بعدی محصول
+ function syncPriceUi(variant){
+  const vOff=offPercent(p,variant);
+  const priceEl=document.getElementById("pPrice");
+  const oldEl=document.getElementById("pOldPrice");
+  const badgeEl=document.getElementById("pOffBadge");
+  const cornerEl=document.getElementById("pdpCornerOff");
+  const saveEl=document.getElementById("pSave");
+  if(priceEl)priceEl.innerHTML=money(variant.price);
+  if(oldEl){
+   if(variant.oldPrice&&variant.oldPrice>variant.price){oldEl.textContent=toFa(variant.oldPrice);oldEl.hidden=false}
+   else{oldEl.hidden=true}
+  }
+  if(badgeEl){
+   if(vOff){badgeEl.textContent=toFa(vOff)+"٪";badgeEl.hidden=false}else{badgeEl.hidden=true}
+  }
+  if(cornerEl){
+   if(vOff){cornerEl.textContent=toFa(vOff)+"٪ تخفیف";cornerEl.hidden=false}else{cornerEl.hidden=true}
+  }
+  if(saveEl){
+   if(variant.oldPrice&&variant.oldPrice>variant.price){saveEl.textContent=toFa(variant.oldPrice-variant.price)+" تومان صرفه‌جویی شما";saveEl.hidden=false}
+   else{saveEl.hidden=true}
+  }
+ }
+
  const stage=document.getElementById("pdp3dStage");
  const imgEl=document.getElementById("gMain");
  const dockEl=document.getElementById("pdpDock");
@@ -502,7 +669,7 @@ function initProductPage(){
  onThreeReady(function(T3D){
   pdpStudio=T3D.createProductStudio(stage,{
    category:p.category,
-   color:selectedColor,
+   color:selectedVariantId,
    product:p,
    autoRotate:true
   });
@@ -528,7 +695,18 @@ function initProductPage(){
   if(qty>1){qty--;qVal.textContent=toFa(qty)}
  });
  const addBtn=document.getElementById("addBtn");
- if(addBtn&&p.stock>0)addBtn.addEventListener("click",function(){addToCart(p.id,qty,selectedColor)});
+ if(addBtn&&p.stock>0)addBtn.addEventListener("click",function(){addToCart(p.id,qty,selectedVariantId)});
+
+ $$('input[name="pdpVariant"]',wrap).forEach(function(inp){
+  inp.addEventListener("change",function(){
+   const chosen=getVariant(p,inp.value);
+   if(!chosen)return;
+   selectedVariant=chosen;
+   selectedVariantId=chosen.id;
+   syncPriceUi(chosen);
+   if(pdpStudio)pdpStudio.setColor(selectedVariantId);
+  });
+ });
 
  const explodeSlider=document.getElementById("pdpExplode");
  if(explodeSlider)explodeSlider.addEventListener("input",function(){
@@ -575,14 +753,6 @@ function initProductPage(){
    tg.textContent=collapsed?"▴ کنترل سه‌بعدی":"▾ بستن کنترل سه‌بعدی";
    return;
   }
-  const cc=e.target.closest("[data-color]");
-  if(cc){
-   $$(".color-chip").forEach(function(c){c.classList.remove("is-on")});
-   cc.classList.add("is-on");
-   selectedColor=cc.getAttribute("data-color")||selectedColor;
-   if(pdpStudio)pdpStudio.setColor(selectedColor);
-   return;
-  }
   const tb=e.target.closest("[data-tab]");
   if(tb){
    $$(".tab-btn").forEach(function(b){b.classList.remove("is-on")});tb.classList.add("is-on");
@@ -593,7 +763,7 @@ function initProductPage(){
  if(window.initReveal)window.initReveal();
 }
 
-/* ===== سبد خرید ===== */
+/* ===== سبد خرید (cart.html) ===== */
 function initCartPage(){
  const wrap=document.getElementById("cartWrap");if(!wrap)return;
  function render(){
@@ -606,56 +776,89 @@ function initCartPage(){
   }
   const t=orderTotals();
   wrap.innerHTML='<nav class="crumb"><a href="index.html">خانه</a><i>/</i><span>سبد خرید</span></nav>'+
-  '<div class="page-head"><h1>سبد خرید اشتراک و گیفت کارت</h1><p class="num">'+toFa(t.count)+' آیتم در سبد. قیمت‌ها به تومان است.</p></div>'+
+  '<div class="page-head"><h1>سبد خرید اشتراک و گیفت کارت</h1><p class="num">'+toFa(t.count)+' آیتم در سبد. قیمت دقیق هر پلن محاسبه شده است.</p></div>'+
   '<div class="cart-layout"><section>'+
   cart.map(function(i){
-   const p=getProduct(i.id);if(!p)return"";
-   const cAttr=escapeHtml(i.color||"");
+   const p=getProduct(i.id),v=getVariant(p,i.variantId);
+   if(!p||!v)return"";
+   const vAttr=escapeHtml(v.id);
    return '<div class="cart-row"><img src="'+placeholderImage(p)+'" alt="'+escapeHtml(p.title)+'">'+
-   '<div><a class="cr-title" href="product.html?id='+p.id+'">'+escapeHtml(p.title)+'</a>'+
-   '<div class="cr-meta">'+escapeHtml(p.brand)+' · '+escapeHtml(catTitle(p.category))+(i.color?' · '+cAttr:'')+'</div>'+
+   '<div><a class="cr-title" href="product.html?id='+p.id+'&v='+encodeURIComponent(v.id)+'">'+escapeHtml(p.title)+'</a>'+
+   '<div class="cr-meta">'+escapeHtml(p.brand)+' · '+escapeHtml(catTitle(p.category))+' · <b>'+escapeHtml(v.label)+'</b></div>'+
    '<div class="cr-tools"><div class="qty">'+
-   '<button type="button" data-qty="'+p.id+'" data-color="'+cAttr+'" data-d="1" aria-label="افزایش">+</button><b class="num">'+toFa(i.qty)+'</b>'+
-   '<button type="button" data-qty="'+p.id+'" data-color="'+cAttr+'" data-d="-1" aria-label="کاهش">−</button></div>'+
-   '<button type="button" class="ci-del" data-del="'+p.id+'" data-color="'+cAttr+'">حذف از سبد</button>'+
+   '<button type="button" data-qty="'+p.id+'" data-variant="'+vAttr+'" data-d="1" aria-label="افزایش">+</button><b class="num">'+toFa(i.qty)+'</b>'+
+   '<button type="button" data-qty="'+p.id+'" data-variant="'+vAttr+'" data-d="-1" aria-label="کاهش">−</button></div>'+
+   '<button type="button" class="ci-del" data-del="'+p.id+'" data-variant="'+vAttr+'">حذف از سبد</button>'+
    (p.stock<=5?'<span class="low-stock num" style="font-size:12px">ظرفیت باقی‌مانده: '+toFa(p.stock)+' اکانت</span>':'')+
    '</div></div>'+
-   '<div class="cr-side">'+(p.oldPrice?'<del class="num">'+toFa(p.oldPrice*i.qty)+'</del>':'')+
-   '<strong class="num">'+moneyText(p.price*i.qty)+'</strong></div></div>';
+   '<div class="cr-side">'+(v.oldPrice&&v.oldPrice>v.price?'<del class="num">'+toFa(v.oldPrice*i.qty)+'</del>':'')+
+   '<strong class="num">'+moneyText(v.price*i.qty)+'</strong></div></div>';
   }).join("")+
   '<div class="cart-actions"><a class="btn btn-ghost" href="products.html">ادامه خرید</a>'+
   '<button type="button" class="btn btn-ghost" id="emptyCart" style="color:var(--danger)">خالی کردن سبد</button></div>'+
   '</section>'+
   '<aside class="summary"><h2>خلاصه سفارش</h2>'+
-  (t.coupon?'<div class="coupon-on"><span>کد «'+escapeHtml(t.coupon.code)+'» اعمال شد</span>'+
-   '<button type="button" id="rmCoupon">حذف</button></div>':
+  (t.coupon?'<div class="coupon-on"><span>کد «'+escapeHtml(t.coupon.code)+'» · '+escapeHtml(t.coupon.label)+'</span>'+
+   '<button type="button" id="rmCoupon">حذف</button></div>'+
+   (t.couponMinPending?'<div class="notice" style="margin-bottom:10px"><span>حداقل خرید این کد <b class="num">'+moneyText(t.couponMinPending)+'</b> است.</span></div>':''):
    '<div class="coupon"><input id="couponInput" type="text" placeholder="کد تخفیف" dir="ltr">'+
    '<button type="button" id="applyCoupon">اعمال</button></div>'+
-   '<div class="sum-row" style="font-size:12px">کدهای آزمایشی: TEKLAND10 و WELCOME</div>')+
-  '<div class="sum-row"><span>جمع کل اشتراک‌ها (<span class="num">'+toFa(t.count)+'</span>)</span><b class="num">'+moneyText(t.subtotal)+'</b></div>'+
-  (t.saving?'<div class="sum-row green"><span>سود شما از تخفیف‌ها</span><b class="num">'+moneyText(t.saving)+'</b></div>':'')+
+   '<div class="sum-row" style="font-size:11.5px">کدها: TEKLAND10 (۱۰٪ تا ۳۰۰ هزار) · WELCOME (۱۰۰ هزار بالای ۸۰۰ هزار)</div>')+
+  '<div class="sum-row"><span>جمع کل پلن‌ها (<span class="num">'+toFa(t.count)+'</span>)</span><b class="num">'+moneyText(t.subtotal)+'</b></div>'+
+  (t.saving?'<div class="sum-row green"><span>سود شما از تخفیف پلن‌ها</span><b class="num">'+moneyText(t.saving)+'</b></div>':'')+
   (t.discount?'<div class="sum-row green"><span>کد تخفیف</span><b class="num">− '+moneyText(t.discount)+'</b></div>':'')+
-  '<div class="sum-row"><span>تحویل آنی دیجیتال</span><b class="num">'+(t.shipping?moneyText(t.shipping):"رایگان")+'</b></div>'+
+  '<div class="sum-row"><span>تحویل دیجیتال</span><b class="num">'+(t.shipping?moneyText(t.shipping):"رایگان")+'</b></div>'+
   '<div class="sum-total"><span>مبلغ قابل پرداخت</span><span class="num">'+moneyText(t.total)+'</span></div>'+
   '<a class="btn btn-primary" href="checkout.html">ادامه و ثبت سفارش</a>'+
-  '<div class="sum-row" style="font-size:12px;justify-content:center">پرداخت نمایشی است و مبلغی کسر نمی‌شود</div>'+
+  '<div class="sum-row" style="font-size:11.5px;justify-content:center">نسخه نمایشی؛ پرداخت بانکی متصل نیست</div>'+
   '</aside></div>';
  }
  render();
  document.addEventListener("cart:change",render);
  wrap.addEventListener("click",function(e){
-  if(e.target.closest("#emptyCart")){clearCart();toast("سبد خرید خالی شد","warn");return}
+  if(e.target.closest("#emptyCart")){clearCart();clearCoupon();toast("سبد خرید خالی شد","warn");return}
   if(e.target.closest("#rmCoupon")){clearCoupon();toast("کد تخفیف حذف شد","warn");render();return}
   if(e.target.closest("#applyCoupon")){
    const v=(document.getElementById("couponInput").value||"").trim().toUpperCase();
-   if(COUPONS[v]){setCoupon(v);toast("کد تخفیف اعمال شد: "+COUPONS[v].label);render()}
-   else toast("این کد تخفیف معتبر نیست","warn");
+   const c=COUPONS[v];
+   if(!c){toast("این کد تخفیف معتبر نیست","error");return}
+   const sub=cartTotal();
+   if(c.min&&sub<c.min){
+    toast("حداقل خرید برای کد "+v+" مبلغ "+moneyText(c.min)+" است","warn");
+    return;
+   }
+   setCoupon(v);toast("کد تخفیف اعمال شد: "+c.label);render();
    return;
   }
  });
 }
 
-/* ===== ثبت سفارش و تحویل آنی دیجیتال ===== */
+/* ===== ثبت سفارش هوشمند (checkout.html) ===== */
+function requiredCheckoutNeeds(cart){
+ const keys=[];
+ cart.forEach(function(item){
+  const p=getProduct(item.id);
+  if(!p||!Array.isArray(p.needs))return;
+  p.needs.forEach(function(k){
+   if(k==="accountEmail"&&String(item.variantId||"").indexOf("ready")>-1)return;
+   if(keys.indexOf(k)===-1)keys.push(k);
+  });
+ });
+ return keys;
+}
+
+function needFieldHtml(key){
+ const def=NEEDS_DEFS[key];if(!def)return"";
+ if(def.type==="select"){
+  return '<div class="field full"><label for="'+def.key+'">'+escapeHtml(def.label)+' <i>*</i></label>'+
+  '<select id="'+def.key+'" name="'+def.key+'" required><option value="">انتخاب کنید…</option>'+
+  def.options.map(op=>'<option value="'+escapeHtml(op)+'">'+escapeHtml(op)+'</option>').join("")+
+  '</select><small class="hint">'+escapeHtml(def.hint)+'</small><span class="err"></span></div>';
+ }
+ return '<div class="field full"><label for="'+def.key+'">'+escapeHtml(def.label)+' <i>*</i></label>'+
+ '<input id="'+def.key+'" name="'+def.key+'" type="'+def.type+'"'+(def.ltr?' dir="ltr"':'')+' required placeholder="'+escapeHtml(def.hint)+'"><span class="err"></span></div>';
+}
+
 function initCheckoutPage(){
  const wrap=document.getElementById("checkoutWrap");if(!wrap)return;
  if(QS.get("done")==="1"){renderSuccess(wrap);return}
@@ -666,32 +869,34 @@ function initCheckoutPage(){
   'برای ثبت سفارش اول اشتراک یا گیفت کارت مورد نظرتان را انتخاب کنید.<br><a class="btn btn-primary" href="products.html">مشاهده سرویس‌ها</a></div>';
   return;
  }
+ const needs=requiredCheckoutNeeds(cart);
  let ship=SHIPPING[0];
  function summaryHTML(){
   const t=orderTotals(ship.cost);
   return '<h2>خلاصه سفارش</h2>'+
   getCart().map(function(i){
-   const p=getProduct(i.id);if(!p)return"";
+   const p=getProduct(i.id),v=getVariant(p,i.variantId);
+   if(!p||!v)return"";
    return '<div class="mini-item"><img src="'+placeholderImage(p)+'" alt="'+escapeHtml(p.title)+'">'+
-   '<div><b>'+escapeHtml(p.title)+'</b><small class="num">'+toFa(i.qty)+' عدد'+(i.color?' · '+escapeHtml(i.color):'')+'</small></div>'+
-   '<span class="num">'+moneyText(p.price*i.qty)+'</span></div>';
+   '<div><b>'+escapeHtml(p.title)+'</b><small class="num">'+toFa(i.qty)+'× · '+escapeHtml(v.label)+'</small></div>'+
+   '<span class="num">'+moneyText(v.price*i.qty)+'</span></div>';
   }).join("")+
-  '<div class="sum-row" style="margin-top:10px"><span>قیمت اشتراک‌ها</span><b class="num">'+moneyText(t.subtotal)+'</b></div>'+
+  '<div class="sum-row" style="margin-top:10px"><span>مجموع پلن‌ها</span><b class="num">'+moneyText(t.subtotal)+'</b></div>'+
   (t.discount?'<div class="sum-row green"><span>کد تخفیف</span><b class="num">− '+moneyText(t.discount)+'</b></div>':'')+
   '<div class="sum-row"><span>تحویل ('+escapeHtml(ship.title)+')</span><b class="num">'+(t.shipping?moneyText(t.shipping):"رایگان")+'</b></div>'+
   '<div class="sum-total"><span>قابل پرداخت</span><span class="num">'+moneyText(t.total)+'</span></div>';
  }
 
  wrap.innerHTML='<nav class="crumb"><a href="index.html">خانه</a><i>/</i><a href="cart.html">سبد خرید</a><i>/</i><span>ثبت سفارش</span></nav>'+
- '<div class="page-head"><h1>ثبت سفارش و تحویل دیجیتال</h1><p>ایمیل و آیدی تلگرام خود را وارد کنید تا اکانت، اشتراک یا کد گیفت کارت به‌صورت آنی برایتان ارسال شود.</p></div>'+
+ '<div class="page-head"><h1>ثبت سفارش و اطلاعات تحویل</h1><p>فرم زیر دقیقاً اطلاعات لازم برای تحویل پلن‌های داخل سبد شما را دریافت می‌کند.</p></div>'+
  '<div class="checkout"><section><form id="orderForm" novalidate>'+
- '<div class="notice"><span><b>توجه:</b> این یک فروشگاه نمایشی است. هیچ درگاه پرداخت واقعی متصل نیست و هیچ مبلغی کسر نمی‌شود.</span></div>'+
- '<div class="form-card"><h2><span class="step-num">۱</span> مشخصات دریافت اکانت / کد</h2><div class="form-grid">'+
+ '<div class="notice"><span><b>توجه:</b> این نسخه نمایشی است و به درگاه بانکی متصل نیست؛ هیچ مبلغی کسر نمی‌شود و سفارش در مرورگر شما ذخیره می‌گردد.</span></div>'+
+ '<div class="form-card"><h2><span class="step-num">۱</span> مشخصات دریافت سفارش</h2><div class="form-grid">'+
  '<div class="field"><label for="fName">نام و نام خانوادگی <i>*</i></label><input id="fName" type="text" placeholder="مثلاً رضا امیری"><span class="err"></span></div>'+
  '<div class="field"><label for="fPhone">شماره موبایل یا واتساپ <i>*</i></label><input id="fPhone" type="tel" inputmode="numeric" placeholder="۰۹۱۲۳۴۵۶۷۸۹"><span class="err"></span></div>'+
- '<div class="field"><label for="fEmail">ایمیل تحویل اشتراک / کد گیفت کارت <i>*</i></label><input id="fEmail" type="email" dir="ltr" placeholder="name@gmail.com"><span class="err"></span></div>'+
- '<div class="field"><label for="fTelegram">آیدی تلگرام (برای پرمیوم، استارز یا ارسال سریع)</label><input id="fTelegram" type="text" dir="ltr" placeholder="@username"><span class="err"></span></div>'+
- '<div class="field full"><label for="fNote">توضیحات سفارش (مثلاً ریجن مدنظر یا ایمیل اختصاصی برای فعال‌سازی ChatGPT/اپل آیدی)</label><textarea id="fNote" placeholder="در صورت نیاز به فعال‌سازی روی ایمیل شخصی یا انتخاب ریجن خاص اینجا بنویسید…"></textarea></div>'+
+ '<div class="field full"><label for="fEmail">ایمیل دریافت کد / مشخصات پلن <i>*</i></label><input id="fEmail" type="email" dir="ltr" placeholder="name@gmail.com"><span class="err"></span></div>'+
+ needs.map(needFieldHtml).join("")+
+ '<div class="field full"><label for="fNote">توضیحات تکمیلی (اختیاری)</label><textarea id="fNote" maxlength="500" placeholder="توضیحی که پشتیبانی باید درباره سفارش بداند…"></textarea></div>'+
  '</div></div>'+
  '<div class="form-card"><h2><span class="step-num">۲</span> نحوه تحویل دیجیتال</h2>'+
  SHIPPING.map(function(s,i){
@@ -700,13 +905,14 @@ function initCheckoutPage(){
   '<div><b>'+escapeHtml(s.title)+'</b><small>'+escapeHtml(s.desc)+'</small></div>'+
   '<span class="rc-cost num">'+(s.cost?moneyText(s.cost):"رایگان")+'</span></label>';
  }).join("")+
- '<div class="sum-row" style="font-size:12px">تمامی اکانت‌ها و کدهای اورجینال به‌صورت آنی به ایمیل و تلگرام شما تحویل داده می‌شوند.</div></div>'+
- '<div class="form-card"><h2><span class="step-num">۳</span> روش پرداخت</h2>'+
+ '</div>'+
+ '<div class="form-card"><h2><span class="step-num">۳</span> روش پرداخت و تأیید نهایی</h2>'+
  '<label class="radio-card is-on"><input type="radio" name="pay" value="online" checked>'+
- '<div><b>پرداخت آنلاین آنی (نمایشی)</b><small>درگاه بانکی متصل نیست؛ سفارش فقط به‌صورت آزمایشی ثبت می‌شود.</small></div></label>'+
+ '<div><b>پرداخت آنلاین آنی (نمایشی)</b><small>درگاه بانکی متصل نیست؛ سفارش فقط به‌صورت آزمایشی ثبت و در بخش سفارش‌های من ذخیره می‌شود.</small></div></label>'+
  '<label class="radio-card"><input type="radio" name="pay" value="card">'+
- '<div><b>کارت به کارت / تتر (هماهنگی با پشتیبانی)</b><small>ارسال رسید در تلگرام و فعال‌سازی فوری سفارش</small></div></label></div>'+
- '<button class="btn btn-primary" type="submit" style="width:100%">ثبت نهایی سفارش (نمایشی)</button>'+
+ '<div><b>کارت به کارت / تتر (هماهنگی با پشتیبانی)</b><small>ارسال رسید در تلگرام و فعال‌سازی فوری سفارش</small></div></label>'+
+ '<label class="terms-check"><input id="acceptTerms" type="checkbox"><span>روش تحویل، ریجن، مدت پلن و شرایط محصولات دیجیتال را بررسی کرده‌ام.</span></label></div>'+
+ '<button class="btn btn-primary btn-block" type="submit">ثبت نهایی سفارش (نمایشی)</button>'+
  '</form></section>'+
  '<aside class="summary" id="coSummary">'+summaryHTML()+'</aside></div>';
 
@@ -725,7 +931,8 @@ function initCheckoutPage(){
  });
 
  function setErr(id,msg){
-  const f=document.getElementById(id).closest(".field");
+  const el=document.getElementById(id);if(!el)return true;
+  const f=el.closest(".field");
   f.classList.toggle("invalid",!!msg);
   f.querySelector(".err").textContent=msg||"";
   return !msg;
@@ -735,53 +942,100 @@ function initCheckoutPage(){
   const name=document.getElementById("fName").value.trim();
   const phone=enDigits(document.getElementById("fPhone").value).replace(/\D/g,"");
   const email=document.getElementById("fEmail").value.trim();
-  const telegram=document.getElementById("fTelegram").value.trim();
+  const note=document.getElementById("fNote").value.trim();
   let ok=true;
   ok=setErr("fName",name.length<3?"نام را کامل وارد کن":"")&&ok;
   ok=setErr("fPhone",/^09\d{9}$/.test(phone)?"":"شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود")&&ok;
-  ok=setErr("fEmail",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?"":"ایمیل معتبر برای دریافت اکانت یا کد وارد کن")&&ok;
+  ok=setErr("fEmail",/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)?"":"ایمیل معتبر برای دریافت سفارش وارد کن")&&ok;
+
+  const deliveryExtra={};
+  needs.forEach(function(k){
+   const def=NEEDS_DEFS[k];if(!def)return;
+   const el=document.getElementById(def.key);
+   const val=el?el.value.trim():"";
+   const validNeed=def.pattern?def.pattern.test(val):val.length>0;
+   ok=setErr(def.key,validNeed?"":def.error)&&ok;
+   if(validNeed)deliveryExtra[def.key]=val;
+  });
+
+  if(!document.getElementById("acceptTerms").checked){
+   ok=false;
+   toast("تأیید بررسی روش تحویل و شرایط سفارش الزامی است","warn");
+  }
+
   if(!ok){
    const bad=document.querySelector(".field.invalid");
    if(bad)bad.scrollIntoView({behavior:"smooth",block:"center"});
+   else return;
    toast("لطفاً خطاهای فرم را برطرف کن","warn");return;
   }
+
   const t=orderTotals(ship.cost);
-  const code="TK-"+faDigits(String(Date.now()).slice(-8));
+  const id=String(Date.now()).slice(-8);
+  const code="TK-"+faDigits(id);
   const payEl=form.querySelector('input[name="pay"]:checked');
   const itemsSnapshot=getCart().map(function(i){
-   const p=getProduct(i.id);
-   return p?{title:p.title,qty:i.qty,color:i.color,price:p.price*i.qty}:null;
+   const p=getProduct(i.id),v=getVariant(p,i.variantId);
+   return p&&v?{productId:p.id,title:p.title,variantId:v.id,variant:v.label,qty:i.qty,price:v.price*i.qty}:null;
   }).filter(Boolean);
-  localStorage.setItem(STORE.orderKey,JSON.stringify({
-   code:code,name:name,total:t.total,ship:ship.title,email:email,telegram:telegram,
-   pay:payEl?payEl.value:"online",items:itemsSnapshot
-  }));
+
+  const orderRecord={
+   id:id,
+   code:code,
+   createdAt:new Date().toISOString(),
+   status:"در انتظار پرداخت (نمایشی)",
+   customer:{name:name,phone:phone,email:email},
+   delivery:deliveryExtra,
+   note:note,
+   ship:ship.title,
+   pay:payEl?payEl.value:"online",
+   subtotal:t.subtotal,
+   discount:t.discount,
+   coupon:t.coupon?t.coupon.code:null,
+   total:t.total,
+   items:itemsSnapshot
+  };
+
+  localStorage.setItem(STORE.orderKey,JSON.stringify(orderRecord));
+  saveOrderRecord(orderRecord);
   clearCart();clearCoupon();
   location.href="checkout.html?done=1";
  });
 }
+
 function renderSuccess(wrap){
  let o=null;try{o=JSON.parse(localStorage.getItem(STORE.orderKey))}catch(e){}
  if(!o||!o.code){
   wrap.innerHTML='<div class="empty-state" style="margin:40px 0"><span class="es-ico" aria-hidden="true">🧾</span><b>سفارشی پیدا نشد</b>'+
-  'هنوز سفارشی ثبت نکرده‌اید.<br><a class="btn btn-primary" href="products.html">مشاهده اشتراک‌ها</a></div>';
+  'هنوز سفارشی ثبت نکرده‌اید.<br><a class="btn btn-primary" href="products.html">مشاهده سرویس‌ها</a></div>';
   return;
  }
  const payLabel=o.pay==="card"?"کارت به کارت / تتر":"پرداخت آنلاین آنی (نمایشی)";
+ const custName=o.customer?o.customer.name:o.name;
+ const custEmail=o.customer?o.customer.email:o.email;
+ const delivTg=o.delivery&&o.delivery.telegramId?o.delivery.telegramId:(o.telegram||"");
+ const delivSteam=o.delivery&&o.delivery.steamRegion?o.delivery.steamRegion:"";
+ const delivEmail=o.delivery&&o.delivery.accountEmail?o.delivery.accountEmail:"";
+
  wrap.innerHTML='<div class="success"><div class="s-ico">✓</div>'+
- '<h1>سفارش شما ثبت شد</h1>'+
- '<p>'+(o.name?escapeHtml(o.name)+' عزیز، ':'')+'سفارش شما در صف تحویل آنی قرار گرفت و طی ۵ تا ۱۵ دقیقه روی ایمیل و تلگرام شما ارسال می‌شود.</p>'+
- '<div class="order-box"><span>کد پیگیری سفارش</span><b class="num">'+escapeHtml(o.code)+'</b></div>'+
+ '<h1>سفارش آزمایشی ثبت شد</h1>'+
+ '<p>'+(custName?escapeHtml(custName)+' عزیز، ':'')+'سفارش شما با شماره پیگیری اختصاصی در تاریخچه مرورگر ذخیره شد.</p>'+
+ '<div class="order-number-pill num">'+faDigits(o.id||o.code)+'</div>'+
+ '<div class="order-box"><span>کد سفارش</span><b class="num">'+escapeHtml(o.code)+'</b></div>'+
  '<div class="order-box"><span>مبلغ سفارش</span><b class="num">'+moneyText(o.total)+'</b></div>'+
  '<div class="order-box"><span>نحوه تحویل و پرداخت</span><b>'+escapeHtml(o.ship||"تحویل آنی دیجیتال")+' · '+payLabel+'</b></div>'+
- (o.email?'<div class="order-box"><span>ایمیل تحویل</span><b dir="ltr">'+escapeHtml(o.email)+'</b></div>':'')+
- (o.telegram?'<div class="order-box"><span>آیدی تلگرام</span><b dir="ltr">'+escapeHtml(o.telegram)+'</b></div>':'')+
+ (custEmail?'<div class="order-box"><span>ایمیل دریافت سفارش</span><b dir="ltr">'+escapeHtml(custEmail)+'</b></div>':'')+
+ (delivTg?'<div class="order-box"><span>شناسه تلگرام</span><b dir="ltr">'+escapeHtml(delivTg)+'</b></div>':'')+
+ (delivSteam?'<div class="order-box"><span>ریجن استیم</span><b>'+escapeHtml(delivSteam)+'</b></div>':'')+
+ (delivEmail?'<div class="order-box"><span>ایمیل فعال‌سازی پلن</span><b dir="ltr">'+escapeHtml(delivEmail)+'</b></div>':'')+
  (Array.isArray(o.items)&&o.items.length?'<div class="order-box" style="flex-direction:column;align-items:stretch;text-align:start"><span>اقلام سفارش</span>'+
-  o.items.map(it=>'<div class="sum-row" style="padding:4px 0"><span>'+escapeHtml(it.title)+(it.color?' ('+escapeHtml(it.color)+')':'')+' × '+toFa(it.qty)+'</span><b class="num">'+moneyText(it.price)+'</b></div>').join("")+
+  o.items.map(it=>'<div class="sum-row" style="padding:4px 0"><span>'+escapeHtml(it.title)+(it.variant?' ('+escapeHtml(it.variant)+')':'')+' × '+toFa(it.qty)+'</span><b class="num">'+moneyText(it.price)+'</b></div>').join("")+
   '</div>':'')+
  '<div class="notice" style="justify-content:center;text-align:center"><span><b>توجه:</b> این سفارش نمایشی است؛ هیچ پرداختی انجام نشده و اکانت یا کد واقعی صادر نگردیده است.</span></div>'+
- '<div class="success-actions"><a class="btn btn-primary" href="products.html">خرید اشتراک دیگر</a>'+
- '<a class="btn btn-ghost" href="index.html">بازگشت به صفحه اصلی</a></div></div>';
+ '<div class="success-actions">'+
+ (o.id?'<button type="button" class="btn btn-primary" data-orders="'+escapeHtml(o.id)+'">مشاهده در سفارش‌های من</button>':'')+
+ '<a class="btn btn-ghost" href="products.html">خرید سرویس دیگر</a>'+
+ '<a class="btn btn-ghost" href="index.html">بازگشت به خانه</a></div></div>';
 }
 
 /* ===== درباره ما ===== */
@@ -810,14 +1064,6 @@ function initAboutPage(){
 }
 
 /* ===== تماس با ما ===== */
-const FAQ=[
- {q:"سفارش VPN (NordVPN / Windscribe) و اشتراک هوش مصنوعی چقدر زمان می‌برد تا تحویل شود؟",a:"کدهای آماده، NordVPN، Windscribe و گیفت کارت استیم طی ۵ تا ۱۵ دقیقه تحویل داده می‌شوند. شارژ ChatGPT Plus و ساخت اپل آیدی روی ایمیل شخصی نیز حداکثر طی ۳۰ دقیقه انجام می‌شود."},
- {q:"آیا برای تلگرام پرمیوم و استارز تلگرام نیاز به دادن پسورد اکانت است؟",a:"خیر. برای تلگرام پرمیوم قانونی (نسخه گیفت) و استارز تلگرام فقط وارد کردن آیدی تلگرام (@username) کافی است و هیچ نیازی به ورود به اکانت شما نیست."},
- {q:"آیا اکانت‌های NordVPN و ChatGPT Plus اختصاصی هستند؟",a:"بله. اشتراک‌های اختصاصی به‌صورت تک‌کاربره روی ایمیل شما یا با دسترسی کامل شخصی تحویل می‌شوند و با افراد دیگر به اشتراک گذاشته نمی‌شوند."},
- {q:"اپل آیدی‌های تک‌لند چه تفاوتی با نمونه‌های رایگان دارند؟",a:"تمام اپل آیدی‌ها با آی‌پی اختصاصی و تمیز آمریکا (ایالت بدون مالیات)، شماره معتبر و سؤالات امنیتی کامل ساخته می‌شوند و بدون خطای Not Active قابل استفاده هستند."},
- {q:"گیفت کارت استیم از چه ریجن‌هایی پشتیبانی می‌کند؟",a:"کدهای اورجینال آمریکا (USD) و همچنین گیفت کارت‌های گلوبال، اروپا و ترکیه در مبالغ مختلف موجود است و پیش از فعال‌سازی می‌توانید از پشتیبانی استعلام ریجن بگیرید."},
- {q:"اگر اشتراکی قبل از پایان دوره دچار مشکل شد چه می‌شود؟",a:"تمامی اشتراک‌های VPN، هوش مصنوعی، تلگرام پرمیوم و اپل آیدی دارای ضمانت کامل دوره هستند و در صورت هرگونه اختلال، پشتیبانی بلافاصله اکانت را بررسی یا جایگزین می‌کند."}
-];
 function initContactPage(){
  const cards=document.getElementById("infoCards");
  if(cards)cards.innerHTML=
@@ -826,27 +1072,7 @@ function initContactPage(){
  '<div class="info-card"><span class="ic-svg"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span><b>پشتیبانی تلگرام</b><p>پاسخگویی آنی در تلگرام و واتساپ: tekland@</p></div>'+
  '<div class="info-card"><span class="ic-svg"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9.2-8 10-4.5-.8-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg></span><b>تحویل ۱۰۰٪ آنلاین</b><p>'+SHOP_INFO.address+'</p></div>';
 
- const faq=document.getElementById("faqList");
- if(faq){
-  faq.innerHTML=FAQ.map(function(f,i){
-   return '<div class="faq-item'+(i===0?" is-open":"")+'">'+
-   '<button class="faq-q" type="button" aria-expanded="'+(i===0?"true":"false")+'">'+escapeHtml(f.q)+'<i>+</i></button>'+
-   '<div class="faq-a"><p>'+escapeHtml(f.a)+'</p></div></div>';
-  }).join("");
-  faq.addEventListener("click",function(e){
-   const q=e.target.closest(".faq-q");if(!q)return;
-   const item=q.parentElement;const open=item.classList.contains("is-open");
-   $$(".faq-item",faq).forEach(function(x){
-    x.classList.remove("is-open");
-    const btn=x.querySelector(".faq-q");
-    if(btn)btn.setAttribute("aria-expanded","false");
-   });
-   if(!open){
-    item.classList.add("is-open");
-    q.setAttribute("aria-expanded","true");
-   }
-  });
- }
+ renderFaqAccordion(document.getElementById("faqList"));
 
  const form=document.getElementById("contactForm");
  if(form){
@@ -868,7 +1094,7 @@ function initContactPage(){
    ok=setErr("cPhone",/^09\d{9}$/.test(phone)?"":"شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود")&&ok;
    ok=setErr("cSubject",subject?"":"یک موضوع انتخاب کن")&&ok;
    ok=setErr("cMessage",msg.length<10?"توضیحات پیام را کامل‌تر بنویس":"")&&ok;
-   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))ok=setErr("cEmail","ایمیل معتبر نیست")&&ok;
+   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))ok=setErr("cEmail","ایمیل معتبر نیست")&&ok;
    else setErr("cEmail","");
    if(!ok){toast("لطفاً خطاهای فرم را برطرف کن","warn");return}
    form.reset();
