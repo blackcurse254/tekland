@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>همه محصولات | تک‌لند</title>
+<meta name="description" content="لیست کامل محصولات تک‌لند با فیلتر دسته‌بندی، برند و قیمت و امکان مرتب‌سازی.">
+<meta name="theme-color" content="#0a0b14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%235b7cfa'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='white' font-family='Arial'%3ET%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/css/style.css" media="print" onload="this.media='all'">
+</head>
+<body>
+<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+<div id="layoutHeader"></div>
+<main id="main">
+  <div class="container">
+    <nav class="crumb" aria-label="مسیر صفحه"><a href="index.html">خانه</a><i>/</i><span id="crumbNow">همه محصولات</span></nav>
+    <div class="page-head">
+      <h1 id="pageTitle">همه محصولات</h1>
+      <p id="pageDesc">با فیلتر دسته‌بندی، برند و قیمت سریع‌تر به چیزی که می‌خواهی برس.</p>
+    </div>
+    <div class="catalog">
+      <aside class="filters" id="filters" aria-label="فیلترها"></aside>
+      <section>
+        <div class="toolbar">
+          <button class="btn btn-ghost filter-toggle" id="filterToggle">☰ فیلترها</button>
+          <span class="count" id="resultCount"></span>
+          <div class="sort-wrap">
+            <label for="sortSelect">مرتب‌سازی:</label>
+            <select id="sortSelect" aria-label="مرتب‌سازی">
+              <option value="popular">پرفروش‌ترین</option>
+              <option value="cheap">ارزان‌ترین</option>
+              <option value="expensive">گران‌ترین</option>
+              <option value="rating">بیشترین امتیاز</option>
+              <option value="discount">بیشترین تخفیف</option>
+            </select>
+          </div>
+        </div>
+        <div class="active-chips" id="activeChips"></div>
+        <div class="products-grid" id="grid"></div>
+        <div class="more-wrap" id="moreWrap"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<div id="layoutFooter"></div>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>

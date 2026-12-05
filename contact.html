@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تماس با ما | تک‌لند</title>
+<meta name="description" content="راه‌های ارتباط با تک‌لند، آدرس فروشگاه و پرسش‌های پرتکرار.">
+<meta name="theme-color" content="#0a0b14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%235b7cfa'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='white' font-family='Arial'%3ET%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/css/style.css" media="print" onload="this.media='all'">
+</head>
+<body>
+<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+<div id="layoutHeader"></div>
+<main id="main">
+  <div class="container">
+    <nav class="crumb" aria-label="مسیر صفحه"><a href="index.html">خانه</a><i>/</i><span>تماس با ما</span></nav>
+    <div class="page-head">
+      <h1>با ما حرف بزن</h1>
+      <p>هر روز از ۹ تا ۲۱ پاسخگوی تماس، پیام و ایمیل شما هستیم. معمولاً زیر ۲ ساعت جواب می‌دهیم.</p>
+    </div>
+    <div class="contact-grid">
+      <section>
+        <div class="info-cards" id="infoCards"></div>
+        <div class="map"><div>🗺️<br>نقشهٔ نمایشی<br><small>تهران، خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۱۲۰۰</small></div></div>
+      </section>
+      <section>
+        <form class="form-card" id="contactForm" novalidate>
+          <h2><span class="step-num">✉</span> فرم تماس</h2>
+          <div class="notice"><b>توجه:</b> این فرم نمایشی است و پیام جایی ارسال نمی‌شود.</div>
+          <div class="form-grid">
+            <div class="field"><label for="cName">نام و نام خانوادگی <i>*</i></label><input id="cName" type="text" placeholder="مثلاً سارا محمدی"><span class="err"></span></div>
+            <div class="field"><label for="cPhone">شماره تماس <i>*</i></label><input id="cPhone" type="tel" inputmode="numeric" placeholder="۰۹۱۲۳۴۵۶۷۸۹"><span class="err"></span></div>
+            <div class="field full"><label for="cEmail">ایمیل</label><input id="cEmail" type="email" dir="ltr" placeholder="you@example.com"><span class="err"></span></div>
+            <div class="field full"><label for="cSubject">موضوع <i>*</i></label>
+              <select id="cSubject">
+                <option value="">انتخاب کنید…</option>
+                <option>پیگیری سفارش</option><option>مشاوره قبل از خرید</option>
+                <option>گارانتی و خدمات پس از فروش</option><option>همکاری و فروش عمده</option><option>انتقاد و پیشنهاد</option>
+              </select><span class="err"></span>
+            </div>
+            <div class="field full"><label for="cMessage">پیام شما <i>*</i></label><textarea id="cMessage" placeholder="هرچه لازم است بدانیم را بنویس…"></textarea><span class="err"></span></div>
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%">ارسال پیام</button>
+        </form>
+      </section>
+    </div>
+    <section class="section" id="faq">
+      <div class="section-head reveal"><h2 class="section-title">پرسش‌های پرتکرار</h2></div>
+      <div id="faqList"></div>
+    </section>
+  </div>
+</main>
+<div id="layoutFooter"></div>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pages.js"></script>
+</body>
+</html>
