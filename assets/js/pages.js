@@ -59,6 +59,9 @@ function initSlider(){
  const dots=$$(".dot",dotsWrap);
 
  function syncHeroModel(idx){
+  $$("[data-hero-model]").forEach(function(b){
+   b.classList.toggle("is-on",Number(b.getAttribute("data-hero-model"))===idx);
+  });
   if(!heroStudio)return;
   const pid=slideProductIds[idx]||"p1";
   const p=getProduct(pid);
@@ -70,9 +73,6 @@ function initSlider(){
    heroStudio.loadProduct(p.category,firstV,p);
    heroStudio.setExplode(0);
   }
-  $$("[data-hero-model]").forEach(function(b){
-   b.classList.toggle("is-on",Number(b.getAttribute("data-hero-model"))===idx);
-  });
  }
 
  function go(i){
@@ -116,50 +116,91 @@ function initSlider(){
 
  const stage=document.getElementById("hero3dStage");
  if(stage){
-  onThreeReady(function(T3D){
-   const firstP=getProduct(slideProductIds[0]);
-   const firstV=firstP&&firstP.variants[0]?firstP.variants[0].id:"nord-1m";
-   heroStudio=T3D.createProductStudio(stage,{
-    category:firstP?firstP.category:"vpn",
-    color:firstV,
-    product:firstP,
-    autoRotate:true
-   });
-   if(!heroStudio){
-    stage.innerHTML='<img class="hero-fallback-img" src="'+placeholderImage(firstP)+'" alt="'+escapeHtml(firstP.title)+'">';
-    return;
-   }
-   const wrap=document.getElementById("hero3dWrap");
-   if(wrap){
-    wrap.addEventListener("click",function(e){
-     const mBtn=e.target.closest("[data-hero-model]");
-     if(mBtn){go(Number(mBtn.getAttribute("data-hero-model")));stop();return}
-     const exBtn=e.target.closest("#heroExplodeBtn");
-     if(exBtn){
-      heroExplode=!heroExplode;
-      exBtn.classList.toggle("is-on",heroExplode);
-      heroStudio.setExplode(heroExplode?0.85:0);
-      return;
-     }
-     const rotBtn=e.target.closest("#heroRotateBtn");
-     if(rotBtn){
-      heroAutoRotate=!heroAutoRotate;
-      rotBtn.classList.toggle("is-on",heroAutoRotate);
-      heroStudio.setAutoRotate(heroAutoRotate);
-      return;
-     }
-     const tog=e.target.closest("#heroDockToggle");
-     if(tog){
-      const dock=document.getElementById("heroDock");
-      if(dock){
-       const collapsed=dock.classList.toggle("is-collapsed");
-       tog.setAttribute("aria-expanded",String(!collapsed));
-       tog.textContent=collapsed?"▴ کنترل سه‌بعدی":"▾ بستن کنترل";
-      }
-     }
+  const wrap=document.getElementById("hero3dWrap");
+  const dock=document.getElementById("heroDock");
+  let threeStarted=false;
+  const isLowPowerMobile=window.innerWidth<=480&&(
+   (navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||
+   (window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  );
+
+  function renderHeroStaticFallback(allowInteractiveBtn){
+   const p=getProduct(slideProductIds[current])||getProduct("p1");
+   if(!p)return;
+   stage.innerHTML=
+    '<div class="hero-fallback">'+
+    '<img class="hero-fallback-img" src="'+placeholderImage(p)+'" alt="'+escapeHtml(p.title)+'">'+
+    (allowInteractiveBtn?'<button type="button" class="btn btn-ghost btn-small" id="heroLoad3dBtn">نمایش سه‌بعدی تعاملی</button>':'')+
+    '</div>';
+   if(dock)dock.hidden=true;
+   const loadBtn=document.getElementById("heroLoad3dBtn");
+   if(loadBtn)loadBtn.addEventListener("click",function(){startThreeHero()});
+  }
+
+  function startThreeHero(){
+   if(threeStarted)return;
+   threeStarted=true;
+   if(dock)dock.hidden=false;
+   onThreeReady(function(T3D){
+    const firstP=getProduct(slideProductIds[current])||getProduct(slideProductIds[0]);
+    const firstV=firstP&&firstP.variants[0]?firstP.variants[0].id:"nord-1m";
+    heroStudio=T3D.createProductStudio(stage,{
+     category:firstP?firstP.category:"vpn",
+     color:firstV,
+     product:firstP,
+     autoRotate:true
     });
-   }
-  });
+    if(!heroStudio){
+     renderHeroStaticFallback(false);
+    }
+   });
+  }
+
+  if(wrap){
+   wrap.addEventListener("click",function(e){
+    const mBtn=e.target.closest("[data-hero-model]");
+    if(mBtn){
+     go(Number(mBtn.getAttribute("data-hero-model")));
+     stop();
+     if(!heroStudio&&threeStarted===false)renderHeroStaticFallback(isLowPowerMobile);
+     return;
+    }
+    const exBtn=e.target.closest("#heroExplodeBtn");
+    if(exBtn&&heroStudio){
+     heroExplode=!heroExplode;
+     exBtn.classList.toggle("is-on",heroExplode);
+     heroStudio.setExplode(heroExplode?0.85:0);
+     return;
+    }
+    const rotBtn=e.target.closest("#heroRotateBtn");
+    if(rotBtn&&heroStudio){
+     heroAutoRotate=!heroAutoRotate;
+     rotBtn.classList.toggle("is-on",heroAutoRotate);
+     heroStudio.setAutoRotate(heroAutoRotate);
+     return;
+    }
+    const tog=e.target.closest("#heroDockToggle");
+    if(tog&&dock){
+     const collapsed=dock.classList.toggle("is-collapsed");
+     tog.setAttribute("aria-expanded",String(!collapsed));
+     tog.textContent=collapsed?"▴ کنترل صحنه":"▾ کنترل صحنه";
+    }
+   });
+  }
+
+  if(isLowPowerMobile){
+   renderHeroStaticFallback(true);
+  }else if("IntersectionObserver" in window){
+   const heroObserver=new IntersectionObserver(function(entries,obs){
+    if(entries.some(function(en){return en.isIntersecting})){
+     obs.disconnect();
+     startThreeHero();
+    }
+   },{rootMargin:"120px 0px"});
+   heroObserver.observe(stage);
+  }else{
+   startThreeHero();
+  }
  }
 }
 
@@ -176,15 +217,16 @@ function initHome(){
   if(catGrid)catGrid.innerHTML=CATEGORIES.map(function(c){
    const n=PRODUCTS.filter(function(p){return p.category===c.id}).length;
    return '<a class="cat-card reveal'+(homeState.cat===c.id?" is-on":"")+'" style="--cat-color:'+escapeHtml(c.color)+'" href="products.html?cat='+c.id+'" data-home-cat-card="'+c.id+'">'+
-   '<span class="cat-ico">'+categoryIconSvg(c.id)+'</span>'+
-   '<b>'+escapeHtml(c.title)+'</b><span class="num">'+toFa(n)+' سرویس · '+escapeHtml(c.short||c.desc)+'</span></a>';
+   '<div class="cat-top"><span class="cat-ico">'+categoryIconSvg(c.id)+'</span><span class="cat-dot" aria-hidden="true"></span></div>'+
+   '<b>'+escapeHtml(c.title)+'</b><small class="num">'+toFa(n)+' سرویس · '+escapeHtml(c.short||c.desc)+'</small></a>';
   }).join("");
 
   const chipsWrap=document.getElementById("homeCategoryChips");
   if(chipsWrap){
    const allChips=[{id:"all",title:"همه سرویس‌ها"}].concat(CATEGORIES);
    chipsWrap.innerHTML=allChips.map(function(c){
-    return '<button type="button" class="filter-chip'+(homeState.cat===c.id?" is-on":"")+'" data-home-cat="'+c.id+'">'+escapeHtml(c.title)+'</button>';
+    const on=homeState.cat===c.id;
+    return '<button type="button" class="filter-chip'+(on?" is-on":"")+'" aria-pressed="'+String(on)+'" data-home-cat="'+c.id+'">'+escapeHtml(c.title)+'</button>';
    }).join("");
   }
  }
@@ -468,24 +510,24 @@ function renderCatalog(){
  const list=filteredProducts(),grid=document.getElementById("grid");
  document.getElementById("resultCount").textContent=list.length?toFa(list.length)+" اشتراک / گیفت کارت":"۰ مورد";
  let chipHTML="";
- if(CatalogState.onlySale)chipHTML+='<span class="a-chip">فقط تخفیف‌دار<b data-rm-sale="1">×</b></span>';
+ if(CatalogState.onlySale)chipHTML+='<span class="a-chip">فقط تخفیف‌دار<button type="button" data-rm-sale="1" aria-label="حذف فیلتر تخفیف">×</button></span>';
  CatalogState.cats.forEach(function(c){
-  chipHTML+='<span class="a-chip">'+escapeHtml(catTitle(c))+'<b data-rm-cat="'+c+'">×</b></span>';
+  chipHTML+='<span class="a-chip">'+escapeHtml(catTitle(c))+'<button type="button" data-rm-cat="'+c+'" aria-label="حذف دسته '+escapeHtml(catTitle(c))+'">×</button></span>';
  });
  CatalogState.brands.forEach(function(b){
-  chipHTML+='<span class="a-chip">'+escapeHtml(b)+'<b data-rm-brand="'+escapeHtml(b)+'">×</b></span>';
+  chipHTML+='<span class="a-chip">'+escapeHtml(b)+'<button type="button" data-rm-brand="'+escapeHtml(b)+'" aria-label="حذف برند '+escapeHtml(b)+'">×</button></span>';
  });
  if(CatalogState.min||CatalogState.max){
   chipHTML+='<span class="a-chip num">'+(CatalogState.min?toFa(CatalogState.min):"۰")+' تا '+
-  (CatalogState.max?toFa(CatalogState.max):"∞")+' تومان<b data-rm-price="1">×</b></span>';
+  (CatalogState.max?toFa(CatalogState.max):"∞")+' تومان<button type="button" data-rm-price="1" aria-label="حذف فیلتر قیمت">×</button></span>';
  }
- if(CatalogState.q)chipHTML+='<span class="a-chip">جست‌وجو: '+escapeHtml(CatalogState.q)+'<b data-rm-q="1">×</b></span>';
+ if(CatalogState.q)chipHTML+='<span class="a-chip">جست‌وجو: '+escapeHtml(CatalogState.q)+'<button type="button" data-rm-q="1" aria-label="حذف عبارت جست‌وجو">×</button></span>';
  if(chipHTML)chipHTML+='<button type="button" class="a-clear" id="clearAll">حذف همه</button>';
  document.getElementById("activeChips").innerHTML=chipHTML;
 
  if(!list.length){
   grid.style.display="block";
-  grid.innerHTML='<div class="empty-state"><span class="es-ico" aria-hidden="true">🔍</span><b>موردی با این فیلترها پیدا نشد</b>'+
+  grid.innerHTML='<div class="empty-state"><span class="es-ico" aria-hidden="true">'+SVG_ICONS.info+'</span><b>موردی با این فیلترها پیدا نشد</b>'+
   'فیلترها را کمتر کن یا دوباره جست‌وجو کن.<br><button type="button" class="btn btn-primary" id="emptyReset">مشاهده همه اشتراک‌ها</button></div>';
   document.getElementById("moreWrap").innerHTML="";return;
  }
@@ -542,12 +584,13 @@ function initProductPage(){
  const wrap=document.getElementById("productWrap");if(!wrap)return;
  const p=getProduct(QS.get("id"));
  if(!p){
-  wrap.innerHTML='<div class="empty-state" style="margin:40px 0"><span class="es-ico" aria-hidden="true">😕</span>'+
+  wrap.innerHTML='<div class="empty-state" style="margin:40px 0"><span class="es-ico" aria-hidden="true">'+SVG_ICONS.info+'</span>'+
   '<b>اشتراک یا گیفت کارت پیدا نشد</b>شاید لینک اشتباه است یا این پلن غیرفعال شده است.'+
   '<br><a class="btn btn-primary" href="products.html">بازگشت به لیست سرویس‌ها</a></div>';
   return;
  }
  document.title=p.title+" | تک‌لند";
+ document.body.classList.add("has-pdp-bar");
  let selectedVariant=getVariant(p,QS.get("v"))||cheapestVariant(p);
  let selectedVariantId=selectedVariant.id;
  let pdpStudio=null;
@@ -565,13 +608,13 @@ function initProductPage(){
  '<a href="products.html">همه سرویس‌ها</a><i>/</i><a href="products.html?cat='+p.category+'">'+escapeHtml(catTitle(p.category))+'</a>'+
  '<i>/</i><span>'+escapeHtml(p.brand)+'</span></nav>'+
  '<div class="product">'+
- '<div>'+
+ '<div class="p-gallery">'+
  '<div class="g-main g-studio-wrap">'+
  '<div class="studio-stage" id="pdp3dStage"></div>'+
  '<img id="gMain" src="'+placeholderImage(p,0)+'" alt="'+escapeHtml(p.title)+'" hidden>'+
  '<span class="off-badge num" id="pdpCornerOff"'+(off?'':' hidden')+'>'+(off?toFa(off)+'٪ تخفیف':'')+'</span>'+
  '<div class="studio-dock" id="pdpDock">'+
- '<button type="button" class="dock-toggle" id="pdpDockToggle" aria-expanded="true">▾ بستن کنترل سه‌بعدی</button>'+
+ '<button type="button" class="dock-toggle" id="pdpDockToggle" aria-expanded="true">▾ کنترل صحنه</button>'+
  '<div class="dock-bar">'+
  '<label class="dock-range"><span>تفکیک لایه‌ها</span><input id="pdpExplode" type="range" min="0" max="100" value="0" aria-label="تفکیک لایه‌های سه‌بعدی"></label>'+
  '<div class="dock-group" role="group" aria-label="زاویه دوربین">'+
@@ -588,8 +631,11 @@ function initProductPage(){
  [0,1,2].map(function(i){
   return '<button type="button" class="g-thumb" data-img="'+i+'" aria-label="کارت پیش‌نمایش '+toFa(i+1)+'">'+
   '<img src="'+placeholderImage(p,i)+'" alt=""></button>';
- }).join("")+'</div></div>'+
- '<div class="p-info"><h1>'+escapeHtml(p.title)+'</h1><div class="p-en">'+escapeHtml(p.en)+'</div>'+
+ }).join("")+'</div>'+
+ '<div class="p-box p-features">'+
+ (p.benefits||[]).map(function(b){return '<div class="p-feature">'+SVG_ICONS.check+'<div><b>'+escapeHtml(b)+'</b>تأمین رسمی تک‌لند</div></div>'}).join("")+
+ '</div></div>'+
+ '<div class="p-info p-buy-sticky"><h1>'+escapeHtml(p.title)+'</h1><div class="p-en">'+escapeHtml(p.en)+'</div>'+
  '<div class="p-meta"><span class="rate num">★ '+toFa(p.rating)+'</span><span class="num">'+toFa(p.reviews)+' دیدگاه</span>'+
  '<span class="num">'+toFa(p.sold)+' سفارش تحویل‌شده</span>'+stockTxt+'</div>'+
  '<div class="p-box"><h3>انتخاب پلن و قیمت دقیق</h3><div class="variants" id="pdpVariants">'+
@@ -607,9 +653,11 @@ function initProductPage(){
  '<button type="button" class="btn btn-primary" id="addBtn"'+(p.stock===0?" disabled":"")+'>'+
  (p.stock===0?"ناموجود":"افزودن پلن انتخابی به سبد")+'</button>'+
  '<a class="btn btn-ghost" href="cart.html">مشاهده سبد</a></div></div>'+
- '<div class="p-box p-features">'+
- (p.benefits||[]).map(function(b){return '<div class="p-feature"><div><b>'+escapeHtml(b)+'</b>تأمین رسمی تک‌لند</div></div>'}).join("")+
- '</div></div></div>'+
+ '</div></div>'+
+ '<div class="pdp-mobile-bar" aria-label="نوار خرید سریع">'+
+ '<div class="pdp-mobile-meta"><small id="pdpBarVariant">'+escapeHtml(selectedVariant.label)+'</small><strong class="num" id="pdpBarPrice">'+moneyText(selectedVariant.price)+'</strong></div>'+
+ '<button type="button" class="btn btn-primary" id="pdpBarAdd"'+(p.stock===0?" disabled":"")+'>'+(p.stock===0?"ناموجود":"افزودن به سبد")+'</button>'+
+ '</div>'+
  '<section class="section" style="padding-top:10px">'+
  '<div class="tabs"><button type="button" class="tab-btn is-on" data-tab="spec">مشخصات اشتراک</button>'+
  '<button type="button" class="tab-btn" data-tab="desc">نحوه تحویل و ضمانت</button>'+
@@ -645,7 +693,11 @@ function initProductPage(){
   const badgeEl=document.getElementById("pOffBadge");
   const cornerEl=document.getElementById("pdpCornerOff");
   const saveEl=document.getElementById("pSave");
+  const barPrice=document.getElementById("pdpBarPrice");
+  const barVariant=document.getElementById("pdpBarVariant");
   if(priceEl)priceEl.innerHTML=money(variant.price);
+  if(barPrice)barPrice.textContent=moneyText(variant.price);
+  if(barVariant)barVariant.textContent=variant.label;
   if(oldEl){
    if(variant.oldPrice&&variant.oldPrice>variant.price){oldEl.textContent=toFa(variant.oldPrice);oldEl.hidden=false}
    else{oldEl.hidden=true}
@@ -696,6 +748,8 @@ function initProductPage(){
  });
  const addBtn=document.getElementById("addBtn");
  if(addBtn&&p.stock>0)addBtn.addEventListener("click",function(){addToCart(p.id,qty,selectedVariantId)});
+ const barAddBtn=document.getElementById("pdpBarAdd");
+ if(barAddBtn&&p.stock>0)barAddBtn.addEventListener("click",function(){addToCart(p.id,qty,selectedVariantId)});
 
  $$('input[name="pdpVariant"]',wrap).forEach(function(inp){
   inp.addEventListener("change",function(){
@@ -750,7 +804,7 @@ function initProductPage(){
    const collapsed=dockEl.classList.toggle("is-collapsed");
    const tg=document.getElementById("pdpDockToggle");
    tg.setAttribute("aria-expanded",String(!collapsed));
-   tg.textContent=collapsed?"▴ کنترل سه‌بعدی":"▾ بستن کنترل سه‌بعدی";
+   tg.textContent=collapsed?"▴ کنترل صحنه":"▾ کنترل صحنه";
    return;
   }
   const tb=e.target.closest("[data-tab]");
@@ -770,7 +824,7 @@ function initCartPage(){
   const cart=getCart();
   if(!cart.length){
    wrap.innerHTML='<nav class="crumb"><a href="index.html">خانه</a><i>/</i><span>سبد خرید</span></nav>'+
-   '<div class="empty-state" style="margin-bottom:40px"><span class="es-ico" aria-hidden="true">🛒</span><b>سبد خرید خالی است</b>'+
+   '<div class="empty-state" style="margin-bottom:40px"><span class="es-ico" aria-hidden="true">'+categoryIconSvg("vpn")+'</span><b>سبد خرید خالی است</b>'+
    'هنوز اشتراک یا گیفت کارتی انتخاب نکرده‌اید.<br><a class="btn btn-primary" href="products.html">مشاهده سرویس‌ها</a></div>';
    return;
   }
@@ -801,9 +855,11 @@ function initCartPage(){
   (t.coupon?'<div class="coupon-on"><span>کد «'+escapeHtml(t.coupon.code)+'» · '+escapeHtml(t.coupon.label)+'</span>'+
    '<button type="button" id="rmCoupon">حذف</button></div>'+
    (t.couponMinPending?'<div class="notice" style="margin-bottom:10px"><span>حداقل خرید این کد <b class="num">'+moneyText(t.couponMinPending)+'</b> است.</span></div>':''):
-   '<div class="coupon"><input id="couponInput" type="text" placeholder="کد تخفیف" dir="ltr">'+
+   '<div class="coupon"><input id="couponInput" type="text" placeholder="کد تخفیف" dir="ltr" aria-label="کد تخفیف">'+
    '<button type="button" id="applyCoupon">اعمال</button></div>'+
-   '<div class="sum-row" style="font-size:11.5px">کدها: TEKLAND10 (۱۰٪ تا ۳۰۰ هزار) · WELCOME (۱۰۰ هزار بالای ۸۰۰ هزار)</div>')+
+   '<div class="coupon-hints">'+
+   '<button type="button" class="coupon-chip" data-coupon-fill="TEKLAND10">TEKLAND10 (۱۰٪)</button>'+
+   '<button type="button" class="coupon-chip" data-coupon-fill="WELCOME">WELCOME (۱۰۰ هزار)</button></div>')+
   '<div class="sum-row"><span>جمع کل پلن‌ها (<span class="num">'+toFa(t.count)+'</span>)</span><b class="num">'+moneyText(t.subtotal)+'</b></div>'+
   (t.saving?'<div class="sum-row green"><span>سود شما از تخفیف پلن‌ها</span><b class="num">'+moneyText(t.saving)+'</b></div>':'')+
   (t.discount?'<div class="sum-row green"><span>کد تخفیف</span><b class="num">− '+moneyText(t.discount)+'</b></div>':'')+
@@ -815,9 +871,24 @@ function initCartPage(){
  }
  render();
  document.addEventListener("cart:change",render);
+ wrap.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&e.target&&e.target.id==="couponInput"){
+   e.preventDefault();
+   const ab=document.getElementById("applyCoupon");
+   if(ab)ab.click();
+  }
+ });
  wrap.addEventListener("click",function(e){
   if(e.target.closest("#emptyCart")){clearCart();clearCoupon();toast("سبد خرید خالی شد","warn");return}
   if(e.target.closest("#rmCoupon")){clearCoupon();toast("کد تخفیف حذف شد","warn");render();return}
+  const fill=e.target.closest("[data-coupon-fill]");
+  if(fill){
+   const inp=document.getElementById("couponInput");
+   if(inp)inp.value=fill.getAttribute("data-coupon-fill")||"";
+   const ab=document.getElementById("applyCoupon");
+   if(ab)ab.click();
+   return;
+  }
   if(e.target.closest("#applyCoupon")){
    const v=(document.getElementById("couponInput").value||"").trim().toUpperCase();
    const c=COUPONS[v];
@@ -865,7 +936,7 @@ function initCheckoutPage(){
  const cart=getCart();
  if(!cart.length){
   wrap.innerHTML='<nav class="crumb"><a href="index.html">خانه</a><i>/</i><span>ثبت سفارش</span></nav>'+
-  '<div class="empty-state" style="margin-bottom:40px"><span class="es-ico" aria-hidden="true">🧾</span><b>سبد خرید خالی است</b>'+
+  '<div class="empty-state" style="margin-bottom:40px"><span class="es-ico" aria-hidden="true">'+SVG_ICONS.info+'</span><b>سبد خرید خالی است</b>'+
   'برای ثبت سفارش اول اشتراک یا گیفت کارت مورد نظرتان را انتخاب کنید.<br><a class="btn btn-primary" href="products.html">مشاهده سرویس‌ها</a></div>';
   return;
  }
@@ -889,6 +960,10 @@ function initCheckoutPage(){
 
  wrap.innerHTML='<nav class="crumb"><a href="index.html">خانه</a><i>/</i><a href="cart.html">سبد خرید</a><i>/</i><span>ثبت سفارش</span></nav>'+
  '<div class="page-head"><h1>ثبت سفارش و اطلاعات تحویل</h1><p>فرم زیر دقیقاً اطلاعات لازم برای تحویل پلن‌های داخل سبد شما را دریافت می‌کند.</p></div>'+
+ '<div class="co-stepper" aria-label="مراحل ثبت سفارش">'+
+ '<div class="co-step is-on"><b class="num">۱</b><span>مشخصات دریافت سفارش</span></div>'+
+ '<div class="co-step"><b class="num">۲</b><span>نحوه تحویل دیجیتال</span></div>'+
+ '<div class="co-step"><b class="num">۳</b><span>پرداخت و ثبت نهایی</span></div></div>'+
  '<div class="checkout"><section><form id="orderForm" novalidate>'+
  '<div class="notice"><span><b>توجه:</b> این نسخه نمایشی است و به درگاه بانکی متصل نیست؛ هیچ مبلغی کسر نمی‌شود و سفارش در مرورگر شما ذخیره می‌گردد.</span></div>'+
  '<div class="form-card"><h2><span class="step-num">۱</span> مشخصات دریافت سفارش</h2><div class="form-grid">'+
@@ -917,6 +992,21 @@ function initCheckoutPage(){
  '<aside class="summary" id="coSummary">'+summaryHTML()+'</aside></div>';
 
  const form=document.getElementById("orderForm");
+ function syncCheckoutStepper(){
+  const steps=$$(".co-step",wrap);
+  if(steps.length<3)return;
+  const f1Done=document.getElementById("fName").value.trim().length>=3&&
+   /^09\d{9}$/.test(enDigits(document.getElementById("fPhone").value).replace(/\D/g,""))&&
+   /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(document.getElementById("fEmail").value.trim());
+  const f3Done=Boolean(document.getElementById("acceptTerms").checked);
+  steps[0].classList.toggle("is-done",f1Done);
+  steps[0].classList.toggle("is-on",!f1Done);
+  steps[1].classList.toggle("is-done",f1Done);
+  steps[1].classList.toggle("is-on",f1Done&&!f3Done);
+  steps[2].classList.toggle("is-done",f1Done&&f3Done);
+  steps[2].classList.toggle("is-on",f1Done&&!f3Done);
+ }
+ form.addEventListener("input",syncCheckoutStepper);
  form.addEventListener("change",function(e){
   const rc=e.target.closest(".radio-card");
   if(rc&&e.target.name){
@@ -928,6 +1018,7 @@ function initCheckoutPage(){
     document.getElementById("coSummary").innerHTML=summaryHTML();
    }
   }
+  syncCheckoutStepper();
  });
 
  function setErr(id,msg){
@@ -1006,7 +1097,7 @@ function initCheckoutPage(){
 function renderSuccess(wrap){
  let o=null;try{o=JSON.parse(localStorage.getItem(STORE.orderKey))}catch(e){}
  if(!o||!o.code){
-  wrap.innerHTML='<div class="empty-state" style="margin:40px 0"><span class="es-ico" aria-hidden="true">🧾</span><b>سفارشی پیدا نشد</b>'+
+  wrap.innerHTML='<div class="empty-state" style="margin:40px 0"><span class="es-ico" aria-hidden="true">'+SVG_ICONS.info+'</span><b>سفارشی پیدا نشد</b>'+
   'هنوز سفارشی ثبت نکرده‌اید.<br><a class="btn btn-primary" href="products.html">مشاهده سرویس‌ها</a></div>';
   return;
  }

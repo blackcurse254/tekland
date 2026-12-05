@@ -127,9 +127,9 @@ function makeDigitalCardTexture(category, titleText, subText, accentHex, maxAnis
   const H = canvas.height;
 
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, '#080d18');
-  grad.addColorStop(0.55, '#141e31');
-  grad.addColorStop(1, '#080e1c');
+  grad.addColorStop(0, '#0A0C10');
+  grad.addColorStop(0.55, '#161A22');
+  grad.addColorStop(1, '#0E121A');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
@@ -155,30 +155,30 @@ function makeDigitalCardTexture(category, titleText, subText, accentHex, maxAnis
   ctx.beginPath();
   safeRoundRect(ctx, 28, 28, 172, 36, 10);
   ctx.fill();
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#F4F6F9';
   ctx.font = '700 16px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(category.toUpperCase() + ' · OFFICIAL', 44, 52);
 
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = '#F4F6F9';
   ctx.font = '800 30px system-ui, sans-serif';
   ctx.fillText(titleText || 'TEKLAND DIGITAL', 28, 152);
 
-  ctx.fillStyle = '#96a4bc';
+  ctx.fillStyle = '#98A2B3';
   ctx.font = '600 17px system-ui, sans-serif';
   ctx.fillText(subText || 'DIGITAL DELIVERY', 28, 188);
 
-  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.fillStyle = 'rgba(255,255,255,0.07)';
   ctx.beginPath();
   safeRoundRect(ctx, 28, 232, W - 56, 56, 12);
   ctx.fill();
 
-  ctx.fillStyle = '#28d17c';
+  ctx.fillStyle = '#2DD4BF';
   ctx.beginPath();
   ctx.arc(54, 260, 7, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#e2e8f0';
+  ctx.fillStyle = '#F4F6F9';
   ctx.font = '700 16px system-ui, sans-serif';
   ctx.fillText('VERIFIED · INSTANT PLAN ACCESS', 74, 266);
 
@@ -222,7 +222,7 @@ function createMaterialSet(finish) {
   });
 
   const matteDark = new THREE.MeshStandardMaterial({
-    color: 0x0e1626,
+    color: 0x11141b,
     metalness: 0.32,
     roughness: 0.55,
   });
@@ -677,9 +677,9 @@ export function createProductStudio(container, options = {}) {
   stageGroup.add(contactShadow);
 
   const plinthMat = new THREE.MeshStandardMaterial({
-    color: 0x101a2c,
-    metalness: 0.6,
-    roughness: 0.42,
+    color: 0x11141b,
+    metalness: 0.52,
+    roughness: 0.45,
   });
   const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.54, 0.08, 48), plinthMat);
   plinth.position.y = -0.04;
@@ -691,7 +691,7 @@ export function createProductStudio(container, options = {}) {
     new THREE.MeshStandardMaterial({
       color: 0x6d5dfc,
       emissive: 0x6d5dfc,
-      emissiveIntensity: 0.7,
+      emissiveIntensity: 0.55,
       roughness: 0.3,
     }),
   );
@@ -702,8 +702,9 @@ export function createProductStudio(container, options = {}) {
 
   function syncThemeColors() {
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    plinthMat.color.setHex(isLight ? 0xe4eaf5 : 0x101a2c);
-    contactShadow.material.opacity = isLight ? 0.36 : 0.72;
+    plinthMat.color.setHex(isLight ? 0xe6e4dd : 0x11141b);
+    plinthRing.material.emissiveIntensity = isLight ? 0.26 : 0.55;
+    contactShadow.material.opacity = isLight ? 0.34 : 0.72;
   }
   syncThemeColors();
 

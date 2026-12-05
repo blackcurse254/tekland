@@ -70,107 +70,72 @@ function categoryIconSvg(id){
  return map[id]||map.vpn;
 }
 
-/* تصویر وکتور استودیویی کارت‌ها */
+function brandMonogram(p){
+ const b=String((p&&p.brand)||"").toLowerCase();
+ if(b.indexOf("nord")>-1)return "NV";
+ if(b.indexOf("windscribe")>-1)return "WS";
+ if(b.indexOf("tekland")>-1)return "TN";
+ if(b.indexOf("openai")>-1)return "OA";
+ if(b.indexOf("anthropic")>-1)return "AN";
+ if(b.indexOf("ai hub")>-1)return "AI";
+ if(b.indexOf("stars")>-1)return "TS";
+ if(b.indexOf("telegram")>-1)return "TG";
+ if(b.indexOf("apple")>-1)return "AP";
+ if(b.indexOf("steam")>-1)return "ST";
+ return "TK";
+}
+
+/* تصویر وکتور استودیویی برای پیش‌نمایش سبد خرید، جست‌وجو و گالری */
 function placeholderImage(p,i){
  i=i||0;
- const g=CATEGORY_GRADIENTS[p.category]||["#6d5dfc","#38bdf8"];
- const angle=i===0?"0,0 1,1":(i===1?"1,0 0,1":"0.5,0 0.5,1");
- const parts=angle.split(" ");
- const p1=parts[0].split(","),p2=parts[1].split(",");
- const rot=i===1?-6:(i===2?6:0);
- let visual="";
+ const g=CATEGORY_GRADIENTS[p.category]||["#6D5DFC","#2DD4BF"];
+ const rot=i===1?-4:(i===2?4:0);
+ const mono=brandMonogram(p);
+ const accent=p.accent||g[0];
+ let emblem="";
 
  if(p.category==="vpn"){
-  visual=
-   '<g transform="translate(300 288) rotate('+rot+')">'+
-   '<circle cx="0" cy="-6" r="154" fill="none" stroke="url(#rim)" stroke-width="2.5" stroke-dasharray="14 10" opacity="0.55"/>'+
-   '<path d="M0 -148 L114 -102 L114 -10 C114 74 60 134 0 164 C-60 134 -114 74 -114 -10 L-114 -102 Z" fill="#101a2c" stroke="url(#rim)" stroke-width="4.5"/>'+
-   '<circle cx="0" cy="-4" r="48" fill="none" stroke="url(#rim)" stroke-width="4.5"/>'+
-   '<path d="M-22 -4 L-6 14 L26 -22" fill="none" stroke="#28d17c" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>'+
-   '<rect x="-74" y="-176" width="148" height="32" rx="16" fill="#080d18" stroke="url(#rim)" stroke-width="2"/>'+
-   '<text x="0" y="-155" font-size="15" font-weight="700" fill="#e2e8f0" font-family="system-ui,sans-serif" text-anchor="middle">'+escapeHtml(p.brand.toUpperCase())+'</text>'+
-   '</g>';
+  emblem='<path d="M0 -108 L88 -72 L88 -8 C88 56 46 102 0 124 C-46 102 -88 56 -88 -8 L-88 -72 Z" fill="#11141B" stroke="'+accent+'" stroke-width="5"/><path d="M-24 2 L-7 19 L28 -18" fill="none" stroke="#2DD4BF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
  }else if(p.category==="ai"){
-  visual=
-   '<g transform="translate(300 292) rotate('+rot+')">'+
-   '<ellipse cx="0" cy="-8" rx="168" ry="58" transform="rotate(28)" fill="none" stroke="url(#rim)" stroke-width="3.5" opacity="0.8"/>'+
-   '<ellipse cx="0" cy="-8" rx="168" ry="58" transform="rotate(-28)" fill="none" stroke="url(#rim)" stroke-width="3.5" opacity="0.8"/>'+
-   '<polygon points="0,-82 72,-40 72,42 0,84 -72,42 -72,-40" fill="#141e31" stroke="url(#rim)" stroke-width="4"/>'+
-   '<circle cx="0" cy="0" r="28" fill="url(#rim)"/>'+
-   '<circle cx="-138" cy="-78" r="12" fill="#38bdf8"/><circle cx="138" cy="-78" r="12" fill="#a99fff"/>'+
-   '<circle cx="-138" cy="78" r="12" fill="#a99fff"/><circle cx="138" cy="78" r="12" fill="#38bdf8"/>'+
-   '</g>';
+  emblem='<circle cx="0" cy="0" r="88" fill="#11141B" stroke="'+accent+'" stroke-width="4.5"/><polygon points="0,-54 46,-27 46,27 0,54 -46,27 -46,-27" fill="none" stroke="#A59BFF" stroke-width="4"/><circle cx="0" cy="0" r="18" fill="'+accent+'"/>';
  }else if(p.category==="telegram"){
-  visual=
-   '<g transform="translate(300 288) rotate('+rot+')">'+
-   '<circle cx="0" cy="-6" r="144" fill="#101a2c" stroke="url(#rim)" stroke-width="4"/>'+
-   '<polygon points="-108,-6 96,-88 44,98 -18,32 -54,58 -40,12" fill="url(#rim)"/>'+
-   '<polygon points="-18,32 96,-88 -40,12" fill="#080d18" opacity="0.35"/>'+
-   '<circle cx="88" cy="-98" r="22" fill="#fbbf24"/>'+
-   '<polygon points="88,-112 92,-102 103,-102 94,-95 97,-85 88,-91 79,-85 82,-95 73,-102 84,-102" fill="#fff"/>'+
-   '</g>';
+  emblem='<circle cx="0" cy="0" r="88" fill="#11141B" stroke="'+accent+'" stroke-width="4.5"/><polygon points="-44,2 48,-36 18,46 -6,16 -24,28" fill="'+accent+'"/>';
  }else if(p.category==="stars"){
-  visual=
-   '<g transform="translate(300 292) rotate('+rot+')">'+
-   '<circle cx="0" cy="-6" r="152" fill="none" stroke="url(#rim)" stroke-width="2.5" stroke-dasharray="10 10" opacity="0.6"/>'+
-   '<polygon points="0,-136 38,-46 136,-38 60,26 84,122 0,68 -84,122 -60,26 -136,-38 -38,-46" fill="#231c10" stroke="url(#rim)" stroke-width="6" stroke-linejoin="round"/>'+
-   '<polygon points="0,-92 24,-30 90,-24 40,18 56,82 0,46 -56,82 -40,18 -90,-24 -24,-30" fill="url(#rim)" opacity="0.9"/>'+
-   '<circle cx="-118" cy="-102" r="10" fill="#fbbf24"/><circle cx="122" cy="-92" r="8" fill="#fb7185"/>'+
-   '</g>';
+  emblem='<circle cx="0" cy="0" r="88" fill="#11141B" stroke="'+accent+'" stroke-width="4.5"/><polygon points="0,-58 16,-18 58,-14 26,14 36,56 0,34 -36,56 -26,14 -58,-14 -16,-18" fill="'+accent+'"/>';
  }else if(p.category==="apple"){
-  visual=
-   '<g transform="translate(300 290) rotate('+rot+')">'+
-   '<rect x="-176" y="-114" width="352" height="224" rx="26" fill="#141e31" stroke="url(#rim)" stroke-width="4"/>'+
-   '<rect x="-148" y="-82" width="112" height="112" rx="24" fill="url(#scr)" stroke="url(#rim)" stroke-width="2"/>'+
-   '<circle cx="-92" cy="-38" r="20" fill="url(#rim)"/>'+
-   '<path d="M-126 10 C-118 -14 -66 -14 -58 10" fill="none" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>'+
-   '<rect x="-12" y="-76" width="154" height="20" rx="8" fill="#cbd5e1" opacity="0.85"/>'+
-   '<rect x="-12" y="-38" width="116" height="14" rx="7" fill="rgba(255,255,255,0.22)"/>'+
-   '<rect x="-12" y="-10" width="136" height="14" rx="7" fill="rgba(255,255,255,0.16)"/>'+
-   '<rect x="-148" y="54" width="296" height="32" rx="10" fill="rgba(40,209,124,0.18)" stroke="#28d17c" stroke-width="1.5"/>'+
-   '<text x="0" y="76" font-size="16" font-weight="700" fill="#86efac" font-family="system-ui,sans-serif" text-anchor="middle">VERIFIED APPLE ID · USA</text>'+
-   '</g>';
+  emblem='<rect x="-92" y="-62" width="184" height="124" rx="20" fill="#11141B" stroke="'+accent+'" stroke-width="4.5"/><circle cx="-40" cy="-12" r="18" fill="'+accent+'" opacity="0.9"/><path d="M-66 28 C-58 8 -22 8 -14 28" fill="none" stroke="#F4F6F9" stroke-width="4.5" stroke-linecap="round"/><rect x="0" y="-22" width="66" height="10" rx="5" fill="#98A2B3" opacity="0.65"/><rect x="0" y="2" width="48" height="10" rx="5" fill="#98A2B3" opacity="0.4"/>';
  }else{
-  visual=
-   '<g transform="translate(300 290) rotate('+rot+')">'+
-   '<rect x="-182" y="-116" width="364" height="232" rx="24" fill="#101a2c" stroke="url(#rim)" stroke-width="4"/>'+
-   '<rect x="-182" y="-116" width="364" height="58" rx="20" fill="url(#rim)" opacity="0.22"/>'+
-   '<circle cx="96" cy="-16" r="44" fill="none" stroke="url(#rim)" stroke-width="7"/>'+
-   '<circle cx="96" cy="-16" r="18" fill="url(#rim)"/>'+
-   '<circle cx="18" cy="38" r="26" fill="none" stroke="#38bdf8" stroke-width="6"/>'+
-   '<line x1="34" y1="24" x2="78" y2="-4" stroke="#93c5fd" stroke-width="10" stroke-linecap="round"/>'+
-   '<text x="-146" y="-44" font-size="24" font-weight="800" fill="#f8fafc" font-family="system-ui,sans-serif" text-anchor="start">STEAM</text>'+
-   '<text x="-146" y="-14" font-size="16" font-weight="600" fill="#96a4bc" font-family="system-ui,sans-serif" text-anchor="start">WALLET GIFT CARD</text>'+
-   '<rect x="-146" y="42" width="124" height="38" rx="10" fill="url(#rim)"/>'+
-   '<text x="-84" y="67" font-size="17" font-weight="800" fill="#ffffff" font-family="system-ui,sans-serif" text-anchor="middle">DIGITAL CODE</text>'+
-   '</g>';
+  emblem='<rect x="-94" y="-62" width="188" height="124" rx="20" fill="#11141B" stroke="'+accent+'" stroke-width="4.5"/><circle cx="40" cy="-8" r="24" fill="none" stroke="'+accent+'" stroke-width="5"/><circle cx="40" cy="-8" r="9" fill="'+accent+'"/><rect x="-66" y="-22" width="68" height="14" rx="6" fill="#F4F6F9" opacity="0.85"/><rect x="-66" y="4" width="46" height="10" rx="5" fill="#98A2B3" opacity="0.5"/>';
  }
 
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">'+
- '<defs>'+
- '<linearGradient id="rim" x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'"><stop offset="0" stop-color="'+g[0]+'"/><stop offset="1" stop-color="'+g[1]+'"/></linearGradient>'+
- '<linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080d18"/><stop offset="0.55" stop-color="#141e31"/><stop offset="1" stop-color="#0a1020"/></linearGradient>'+
- '<radialGradient id="amb" cx="50%" cy="44%" r="54%"><stop offset="0" stop-color="'+g[0]+'" stop-opacity="0.34"/><stop offset="0.6" stop-color="'+g[1]+'" stop-opacity="0.12"/><stop offset="1" stop-color="#080d18" stop-opacity="0"/></radialGradient>'+
- '</defs>'+
- '<rect width="600" height="600" fill="#0c1425"/>'+
- '<rect width="600" height="600" fill="url(#amb)"/>'+
- '<ellipse cx="300" cy="496" rx="150" ry="22" fill="#000" opacity="0.45"/>'+
- visual+
- '<text x="300" y="556" font-size="21" font-weight="600" letter-spacing="1.4" fill="#cbd5e1" opacity="0.74" font-family="system-ui,Arial,sans-serif" text-anchor="middle">'+escapeHtml(p.en)+'</text>'+
+ '<rect width="600" height="600" fill="#0E121A"/>'+
+ '<circle cx="300" cy="270" r="190" fill="'+accent+'" opacity="0.08"/>'+
+ '<g transform="translate(300 250) rotate('+rot+')">'+emblem+'</g>'+
+ '<rect x="236" y="408" width="128" height="36" rx="10" fill="#161A22" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>'+
+ '<text x="300" y="432" font-size="16" font-weight="800" letter-spacing="1" fill="#F4F6F9" font-family="system-ui,sans-serif" text-anchor="middle">'+escapeHtml(mono)+' · '+escapeHtml(p.brand.toUpperCase())+'</text>'+
+ '<text x="300" y="486" font-size="18" font-weight="600" fill="#98A2B3" font-family="system-ui,Arial,sans-serif" text-anchor="middle">'+escapeHtml(p.en)+'</text>'+
  '</svg>';
  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
 
 /* تم */
+function syncThemeMeta(theme){
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.setAttribute("content",theme==="light"?"#F7F7F5":"#0A0C10");
+}
 function initTheme(){
  const saved=localStorage.getItem(STORE.themeKey);
  const prefersLight=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;
- document.documentElement.setAttribute("data-theme",saved||(prefersLight?"light":"dark"));
+ const initial=saved||(prefersLight?"light":"dark");
+ document.documentElement.setAttribute("data-theme",initial);
+ syncThemeMeta(initial);
  const btn=$("#themeBtn");
  if(btn)btn.addEventListener("click",function(){
   const next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
   document.documentElement.setAttribute("data-theme",next);
   localStorage.setItem(STORE.themeKey,next);
+  syncThemeMeta(next);
  });
 }
 
@@ -312,14 +277,16 @@ function renderDrawer(){
   '<button data-qty="'+p.id+'" data-variant="'+vAttr+'" data-d="-1" aria-label="کاهش">−</button></div>'+
   '<span class="num">'+moneyText(v.price*i.qty)+'</span></div>'+
   '<button class="ci-del" data-del="'+p.id+'" data-variant="'+vAttr+'">حذف</button></div></div>';
- }).join(""):'<div class="empty-cart"><span aria-hidden="true">⚡</span>سبد خرید خالی است.<br>VPN، اشتراک هوش مصنوعی، تلگرام پرمیوم، استارز، اپل آیدی یا گیفت کارت استیم انتخاب کنید.</div>';
+ }).join(""):'<div class="empty-cart"><div class="empty-cart-ico" aria-hidden="true">'+categoryIconSvg("vpn")+'</div>سبد خرید خالی است.<br>VPN، اشتراک هوش مصنوعی، تلگرام پرمیوم، استارز، اپل آیدی یا گیفت کارت استیم انتخاب کنید.</div>';
  const t=$("#drawerTotal");if(t)t.textContent=moneyText(cartTotal());
 }
 function openDrawer(){
+ captureFocusOrigin();
  closeAll(false);
  buildDrawer();renderDrawer();
  $("#cartDrawer").classList.add("is-open");
  showOverlay();
+ const dc=$("#drawerClose");if(dc)setTimeout(function(){dc.focus()},20);
 }
 
 /* مودال جزئیات سریع محصول */
@@ -375,9 +342,13 @@ function openQuickView(productId,preselectId){
   openDrawer();
  });
 
+ captureFocusOrigin();
  closeAll(false);
- $("#productModal").classList.add("is-open");
+ const pm=$("#productModal");
+ pm.scrollTop=0;
+ pm.classList.add("is-open");
  showOverlay();
+ const mc=pm.querySelector(".modal-close");if(mc)setTimeout(function(){mc.focus()},20);
 }
 
 /* تاریخچه سفارش‌ها و پیگیری («سفارش‌های من») */
@@ -426,17 +397,29 @@ function openOrders(highlightId){
 
  $("#trackForm",box).addEventListener("submit",function(e){
   e.preventDefault();
-  const q=enDigits($("#trackInput").value).replace(/[^0-9a-zA-Z-]/g,"").toUpperCase();
+  const qRaw=enDigits($("#trackInput").value).replace(/[^0-9a-zA-Z-]/g,"").toUpperCase();
+  const qNum=qRaw.replace(/^TK-?/,"");
   const list=getOrders();
-  const found=list.filter(o=>enDigits(o.id).toUpperCase()===q)[0];
+  const found=qRaw?list.filter(function(o){
+   const oid=enDigits(o.id).toUpperCase();
+   const ocode=enDigits(o.code||"").toUpperCase();
+   return oid===qRaw||oid===qNum||ocode===qRaw||(qNum&&ocode.replace(/^TK-?/,"")===qNum);
+  })[0]:null;
   $("#orderResults").innerHTML=found?orderCardHtml(found,true):'<div class="empty-state" style="padding:24px"><b>سفارشی با این شماره پیدا نشد</b>شماره پیگیری را بدون فاصله وارد کنید.</div>';
  });
 
+ captureFocusOrigin();
  closeAll(false);
  $("#ordersModal").classList.add("is-open");
  showOverlay();
+ const ti=$("#trackInput",box);if(ti)setTimeout(function(){ti.focus()},20);
 }
 
+let lastFocusEl=null;
+function captureFocusOrigin(){
+ const active=document.activeElement;
+ if(active&&!active.closest(".modal,.drawer"))lastFocusEl=active;
+}
 function showOverlay(){
  const o=$("#overlay");if(o)o.hidden=false;
  document.body.classList.add("locked");
@@ -452,37 +435,50 @@ function closeAll(restoreOverlay){
  const nav=$("#mainNav");if(nav)nav.classList.remove("is-open");
  const f=$("#filters");if(f)f.classList.remove("is-open");
  const mb=$("#menuBtn");if(mb)mb.setAttribute("aria-expanded","false");
- if(restoreOverlay!==false)hideOverlay();
+ const sr=$("#searchResults");if(sr)sr.hidden=true;
+ if(restoreOverlay!==false){
+  hideOverlay();
+  if(lastFocusEl&&document.body.contains(lastFocusEl)){
+   try{lastFocusEl.focus()}catch(e){}
+  }
+  lastFocusEl=null;
+ }
 }
 
 /* توست */
 function toast(msg,type){
  let wrap=$(".toast-wrap");
  if(!wrap){wrap=document.createElement("div");wrap.className="toast-wrap";document.body.appendChild(wrap)}
- const t=document.createElement("div");t.className="toast";
- t.style.borderInlineStartColor=type==="warn"?"var(--warn)":(type==="error"?"var(--danger)":"var(--ok)");
- t.textContent=msg;wrap.appendChild(t);
- setTimeout(function(){t.classList.add("out");setTimeout(function(){t.remove()},320)},2700);
+ const t=document.createElement("div");
+ t.className="toast"+(type==="warn"?" is-warn":(type==="error"?" is-error":""));
+ t.innerHTML='<span class="toast-dot" aria-hidden="true"></span><span>'+escapeHtml(msg)+'</span>';
+ wrap.appendChild(t);
+ setTimeout(function(){t.classList.add("out");setTimeout(function(){t.remove()},240)},2700);
 }
 
-/* کارت محصول یکپارچه با قیمت شفاف پلن و پیش‌نمایش سریع */
+/* کارت محصول یکپارچه: خلوت، قیمت‌محور و دارای مونوگرام سرویس */
 function productCard(p){
  const first=cheapestVariant(p);
  const off=offPercent(p,first);
  const out=p.stock===0;
- const cornerLeft=off?'<span class="off-badge num">'+toFa(off)+'٪ تخفیف</span>':'';
- const cornerRight=p.badge?'<span class="tag-badge">'+escapeHtml(p.badge)+'</span>':'';
+ const mono=brandMonogram(p);
+ const topTag=off
+  ?'<span class="off-badge num">'+toFa(off)+'٪ تخفیف</span>'
+  :(p.badge?'<span class="tag-badge">'+escapeHtml(p.badge)+'</span>':'');
  return '<article class="card tilt-card reveal">'+
  '<a class="card-media" href="product.html?id='+p.id+'">'+
- '<img src="'+placeholderImage(p)+'" alt="'+escapeHtml(p.title)+'" loading="lazy">'+
- cornerRight+cornerLeft+'</a>'+
+ '<div class="card-tile" style="--tile-accent:'+escapeHtml(p.accent||"#6D5DFC")+'">'+
+ '<div class="tile-head"><span class="tile-mark"><span class="tile-mono">'+escapeHtml(mono)+'</span><span>'+escapeHtml(p.brand)+'</span></span>'+topTag+'</div>'+
+ '<div class="tile-emblem"><span class="tile-svg" aria-hidden="true">'+categoryIconSvg(p.category)+'</span><span class="tile-en" dir="ltr">'+escapeHtml(p.en)+'</span></div>'+
+ '</div></a>'+
  '<div class="card-body">'+
- '<div class="card-meta"><span>'+escapeHtml(p.brand)+' · '+escapeHtml(catTitle(p.category))+'</span><span class="available">'+(out?'ناموجود':'قابل سفارش')+'</span></div>'+
+ '<div class="card-meta"><span>'+escapeHtml(catTitle(p.category))+'</span><span class="available'+(out?' is-out':'')+'">'+(out?'ناموجود':'قابل سفارش')+'</span></div>'+
  '<h3 class="card-title"><a href="product.html?id='+p.id+'">'+escapeHtml(p.title)+'</a></h3>'+
  '<p class="card-summary">'+escapeHtml(p.short)+'</p>'+
- '<div class="card-rate num">★ '+toFa(p.rating)+' <span>('+toFa(p.reviews)+')</span></div>'+
- '<div class="card-price"><div><span class="price-caption">شروع قیمت از</span><strong>'+money(first.price)+'</strong></div>'+
- (first.oldPrice?'<del class="num">'+toFa(first.oldPrice)+'</del>':'')+'</div>'+
+ '<div class="card-price">'+
+ '<div><span class="price-caption">شروع قیمت از</span><strong>'+money(first.price)+'</strong></div>'+
+ '<div class="price-side">'+(first.oldPrice?'<del class="num">'+toFa(first.oldPrice)+'</del>':'')+'<span class="card-rate num"><b>★</b> '+toFa(p.rating)+' ('+toFa(p.reviews)+')</span></div>'+
+ '</div>'+
  '<div class="product-actions">'+
  '<button class="btn-add" data-add="'+p.id+'" data-variant="'+escapeHtml(first.id)+'"'+(out?' disabled':'')+'>'+(out?'تکمیل ظرفیت':'افزودن به سبد')+'</button>'+
  '<button class="detail-button" type="button" data-quickview="'+p.id+'" aria-label="پیش‌نمایش سریع '+escapeHtml(p.title)+'">'+SVG_ICONS.eye+'</button>'+
@@ -527,6 +523,9 @@ function initSearch(){
  }
  input.addEventListener("input",run);
  input.addEventListener("focus",run);
+ input.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){box.hidden=true;input.blur()}
+ });
  form.addEventListener("submit",function(e){
   e.preventDefault();const q=input.value.trim();
   if(q)location.href="products.html?q="+encodeURIComponent(q);
@@ -573,8 +572,8 @@ window.initReveal=initReveal;
   return true;
  }
  const headerHTML=
- '<div class="announcement"><div class="container announcement-inner"><span class="live-dot"></span>'+
- '<span>تحویل دیجیتال سفارش‌ها همه‌روزه از ساعت ۹ تا ۲۴ · کد تخفیف اولین خرید بالای ۸۰۰ هزار تومان: <b>WELCOME</b></span>'+
+ '<div class="announcement"><div class="container announcement-inner"><span class="announcement-badge">آنلاین ۹ تا ۲۴</span>'+
+ '<span>تحویل دیجیتال آنی و کد تخفیف اولین خرید: <b>WELCOME</b></span>'+
  '<a class="topbar-phone num" href="tel:'+SHOP_INFO.phoneLink+'">'+SHOP_INFO.phone+'</a></div></div>'+
  '<header class="site-header" id="siteHeader"><div class="container header-inner">'+
  '<button class="icon-btn menu-btn" id="menuBtn" aria-label="باز کردن منو" aria-expanded="false">'+
@@ -583,7 +582,7 @@ window.initReveal=initReveal;
  '<span class="logo-copy"><strong>تک‌<b>لند</b></strong><small>فروشگاه خدمات دیجیتال</small></span></a>'+
  '<form class="search" id="searchForm" role="search" autocomplete="off">'+
  '<svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>'+
- '<input class="search-input" id="searchInput" type="search" placeholder="جست‌وجو: NordVPN، Windscribe، ChatGPT، تلگرام پرمیوم، استارز، اپل آیدی، استیم..." aria-label="جست‌وجوی اشتراک">'+
+ '<input class="search-input" id="searchInput" type="search" placeholder="جست‌وجوی سرویس: NordVPN، Windscribe، ChatGPT، استارز، استیم..." aria-label="جست‌وجوی اشتراک">'+
  '<button class="search-btn" type="submit">جست‌وجو</button>'+
  '<div class="search-results" id="searchResults" hidden></div></form>'+
  '<div class="header-actions">'+
@@ -607,23 +606,21 @@ window.initReveal=initReveal;
  '<footer class="site-footer"><div class="container foot-grid">'+
  '<div class="foot-col"><a class="logo" href="index.html"><span class="logo-mark">T</span>'+
  '<span class="logo-copy"><strong>تک‌<b>لند</b></strong><small>فروشگاه خدمات دیجیتال</small></span></a>'+
- '<p class="foot-about">فروشگاه تخصصی اشتراک‌های NordVPN، Windscribe Pro، هوش مصنوعی (ChatGPT Plus و Claude)، اپل آیدی وریفای‌شده، تلگرام پرمیوم، استارز و گیفت کارت استیم با قیمت شفاف هر پلن و تحویل دیجیتال.</p>'+
- '<span class="footer-status"><i></i>پشتیبانی همه‌روزه ۹ تا ۲۴</span>'+
+ '<p class="foot-about">فروشگاه تخصصی اشتراک‌های VPN، هوش مصنوعی، اپل آیدی وریفای‌شده، تلگرام پرمیوم، استارز و گیفت کارت استیم با قیمت شفاف و تحویل دیجیتال.</p>'+
+ '<span class="footer-status"><i></i>پشتیبانی آنلاین همه‌روزه ۹ تا ۲۴</span>'+
  '<div class="socials"><a href="contact.html" aria-label="تلگرام">TG</a><a href="contact.html" aria-label="اینستاگرام">IG</a><a href="contact.html" aria-label="دیسکورد">DC</a></div></div>'+
- '<div class="foot-col"><h3>دسته‌بندی سرویس‌ها</h3><ul class="foot-links">'+
- CATEGORIES.map(function(c){return '<li><a href="products.html?cat='+c.id+'">'+c.title+'</a></li>'}).join("")+'</ul></div>'+
- '<div class="foot-col"><h3>راهنما و سفارش‌ها</h3><ul class="foot-links">'+
+ '<div class="foot-col"><h3>سرویس‌ها</h3><ul class="foot-links">'+
+ CATEGORIES.map(function(c){return '<li><a href="products.html?cat='+c.id+'">'+c.title+'</a></li>'}).join("")+
+ '<li><a href="products.html">کاتالوگ کامل</a></li></ul></div>'+
+ '<div class="foot-col"><h3>راهنما و پشتیبانی</h3><ul class="foot-links">'+
+ '<li><button type="button" id="footerOrders">پیگیری و سفارش‌های من</button></li>'+
  '<li><a href="index.html#guide">راهنمای انتخاب پلن</a></li>'+
- '<li><a href="index.html#how">نحوه خرید و تحویل</a></li>'+
- '<li><button type="button" id="footerOrders">سفارش‌های من و پیگیری</button></li>'+
  '<li><a href="cart.html">سبد خرید</a></li>'+
  '<li><a href="about.html">درباره تک‌لند</a></li>'+
- '<li><a href="contact.html#faq">پرسش‌های پرتکرار</a></li></ul></div>'+
- '<div class="foot-col"><h3>پشتیبانی</h3><ul class="foot-links plain">'+
- '<li>'+SHOP_INFO.address+'</li><li><a class="num" href="tel:'+SHOP_INFO.phoneLink+'">'+SHOP_INFO.phone+'</a></li>'+
- '<li><a href="mailto:'+SHOP_INFO.email+'">'+SHOP_INFO.email+'</a></li><li>'+SHOP_INFO.hours+'</li></ul></div></div>'+
+ '<li><a href="contact.html">تماس با ما و تیکت</a></li>'+
+ '<li><a class="num" href="tel:'+SHOP_INFO.phoneLink+'">'+SHOP_INFO.phone+'</a> · <a href="mailto:'+SHOP_INFO.email+'">'+SHOP_INFO.email+'</a></li></ul></div></div>'+
  '<div class="container copyright"><span>© <b id="year" class="num">۱۴۰۵</b> تک‌لند. تمام حقوق محفوظ است.</span>'+
- '<span class="demo-note">رابط کامل فروشگاه خدمات دیجیتال و گیفت کارت (نسخه نمایشی)</span></div></footer>'+
+ '<span class="demo-note">فروشگاه خدمات دیجیتال (نسخه نمایشی)</span></div></footer>'+
  '<nav class="bottom-nav" aria-label="منوی موبایل">'+
  '<a class="bn-item'+(page==="index.html"?" is-active":"")+'" href="index.html"><span><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>خانه</a>'+
  '<a class="bn-item'+(page==="products.html"?" is-active":"")+'" href="products.html"><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>سرویس‌ها</a>'+
